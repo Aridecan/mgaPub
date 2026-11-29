@@ -258,8 +258,10 @@ Two sub-tabs: **Keyboard & Mouse** and **Controller**. Both are fully rebindable
 | Stick Sensitivity (Vertical) | Slider | 50% |
 | Invert Stick X | Toggle | Off |
 | Invert Stick Y | Toggle | Off |
-| Inner Dead Zone | Slider | 15% | Below this threshold, input ignored |
-| Outer Dead Zone | Slider | 95% | Above this threshold, treated as max input |
+| Left Stick Inner Dead Zone | Slider | 20% | Movement stick; below this, input ignored. *Per-stick split decided 2026-11-29 (Peter).* |
+| Left Stick Outer Dead Zone | Slider | 95% | Above this, treated as max input |
+| Right Stick Inner Dead Zone | Slider | 10% | Camera/look stick; lower so the camera doesn't feel sluggish |
+| Right Stick Outer Dead Zone | Slider | 95% | Above this, treated as max input |
 | Trigger Sensitivity | Slider | 50% |
 | Rumble / Vibration | Toggle | On |
 | Aim Assist | Toggle | On |

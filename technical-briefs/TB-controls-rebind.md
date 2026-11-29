@@ -350,7 +350,7 @@ fields + Get/Set; no engine rebind involved:
 
 - KB+M: Mouse Sensitivity H/V, Invert Mouse X/Y, Mouse Smoothing, **Mouse Acceleration** (toggle +
   strength; default off = raw input; added 2026-11-29), **Hold Threshold** (0.15–0.50s).
-- Controller: Stick Sensitivity H/V, Invert Stick X/Y, Inner/Outer Dead Zone, Trigger Sensitivity,
+- Controller: Stick Sensitivity H/V, Invert Stick X/Y, Inner/Outer Dead Zone **per stick** (Left, Right), Trigger Sensitivity,
   Rumble, Aim Assist, Hold Threshold.
 
 (Dead zones can also be driven through Enhanced Input modifiers later; for M1 store as scalars and
@@ -360,9 +360,9 @@ wire consumption with gameplay. Mark which are cosmetic-only until a pawn reads 
 **Dead Zone** modifiers (Radial) on the stick mappings: `IMC_Move_TP` left stick **0.20**, `IMC_Look_TP`
 right stick **0.10**. Until the Controller settings feed those modifiers, the Inner/Outer Dead Zone sliders are
 cosmetic. Open points for when this is picked up:
-- CB-settings-menu has **one** Inner Dead Zone (15%) for both sticks, but WS3 needed different values for move
-  and look. Decide: one shared slider, or a per-stick pair.
-- The Outer Dead Zone maps to the modifier's Upper Threshold (95% in the CB; WS3 uses 1.0).
+- **DECIDED (Peter, 2026-11-29): dead zones are PER STICK.** Left Inner/Outer (defaults 20% / 95%) drive the
+  `IMC_Move_TP` modifier; Right Inner/Outer (10% / 95%) drive `IMC_Look_TP`. CB-settings-menu updated.
+- Outer maps to the modifier's Upper Threshold (95% in the CB; the WS3 modifiers use 1.0 until wired).
 - Mouse Acceleration and Mouse Smoothing are in-game response curves on mouse delta (an Enhanced Input
   modifier on `IA_Look_TP`'s mouse mapping), not the OS setting.
 
