@@ -348,12 +348,23 @@ the switcher only activates a visible child when the shell is activated).
 Sliders/toggles, applied live, same pattern as Audio volumes (CB-settings-menu §3). Add `config`
 fields + Get/Set; no engine rebind involved:
 
-- KB+M: Mouse Sensitivity H/V, Invert Mouse X/Y, Mouse Smoothing, **Hold Threshold** (0.15–0.50s).
+- KB+M: Mouse Sensitivity H/V, Invert Mouse X/Y, Mouse Smoothing, **Mouse Acceleration** (toggle +
+  strength; default off = raw input; added 2026-11-29), **Hold Threshold** (0.15–0.50s).
 - Controller: Stick Sensitivity H/V, Invert Stick X/Y, Inner/Outer Dead Zone, Trigger Sensitivity,
   Rumble, Aim Assist, Hold Threshold.
 
 (Dead zones can also be driven through Enhanced Input modifiers later; for M1 store as scalars and
 wire consumption with gameplay. Mark which are cosmetic-only until a pawn reads them.)
+
+**Pending: wire the settings to the live input (M2 WS3, 2026-11-29).** WS3 put **hard-coded** Enhanced Input
+**Dead Zone** modifiers (Radial) on the stick mappings: `IMC_Move_TP` left stick **0.20**, `IMC_Look_TP`
+right stick **0.10**. Until the Controller settings feed those modifiers, the Inner/Outer Dead Zone sliders are
+cosmetic. Open points for when this is picked up:
+- CB-settings-menu has **one** Inner Dead Zone (15%) for both sticks, but WS3 needed different values for move
+  and look. Decide: one shared slider, or a per-stick pair.
+- The Outer Dead Zone maps to the modifier's Upper Threshold (95% in the CB; WS3 uses 1.0).
+- Mouse Acceleration and Mouse Smoothing are in-game response curves on mouse delta (an Enhanced Input
+  modifier on `IA_Look_TP`'s mouse mapping), not the OS setting.
 
 ## Layer model — RESOLVED: **A (layer-IMCs)** (Peter, 2026-07-21)
 

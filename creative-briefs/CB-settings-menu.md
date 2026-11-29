@@ -243,6 +243,7 @@ Two sub-tabs: **Keyboard & Mouse** and **Controller**. Both are fully rebindable
 | Invert Mouse X | Toggle | Off |
 | Invert Mouse Y | Toggle | Off |
 | Mouse Smoothing | Toggle | Off |
+| Mouse Acceleration | Toggle (+ strength slider when on) | Off | Default is raw 1:1 mouse input (per [CB-controls](CB-controls.md)); turning it on applies an in-game response curve to mouse speed. *Added 2026-11-29.* |
 | Hold Threshold | Slider | 0.25s | Range: 0.15s–0.50s; time before a key press becomes a hold (e.g. interact vs grab on E) |
 | Reset to Defaults | Button | — |
 
