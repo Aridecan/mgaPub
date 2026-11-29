@@ -22,9 +22,10 @@ to the **Sensitive Content** settings tab to disable bannable (Spicy/Super Spicy
 [TB — Boot Loader](../technical-briefs/TB-boot-loader.md). The explicit **Spicy ↔ Super Spicy**
 boundary is still being refined; details in the clothing feature briefs.
 
-**Core damage floor (2026-10-30):** clothing damage is a mechanic, so it runs in **every** tier —
-the rule that mechanics never change across tiers, only what the override chain resolves the
-body/outfit/animation set to. What keeps Core streamer-safe is the floor: **in Core, the underwear
+**Core damage floor (2026-10-30):** clothing damage is a Core mechanic, so it runs in **every** tier —
+the rule that **a tier never changes how Core plays**. Spicy and SuperSpicy may *add* mechanics of
+their own on top (refined 2026-11-29), but every Core mechanic works the same with or without them;
+beyond that, a tier changes only what the override chain resolves the body/outfit/animation set to. What keeps Core streamer-safe is the floor: **in Core, the underwear
 layer cannot be damaged, and every Core underwear garment must itself meet the Twitch VTuber
 minimum-cover standard.** Outer, mid and base layers can be damaged, dropped and destroyed in Core
 exactly as in Spicy; when they are gone, what remains is still stream-safe. Spicy lifts the floor

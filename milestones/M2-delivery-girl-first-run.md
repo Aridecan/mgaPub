@@ -50,8 +50,9 @@ and the animation set are overridden.
   explicit content.
 - **SuperSpicy** is **mainly animations layered on top of Spicy**. It does not replace the body
   again; Spicy already carries it.
-- The **mechanics never change** across tiers. Only what the override chain resolves the body,
-  outfit, and animation set to.
+- **Core mechanics never change** across tiers. Spicy and SuperSpicy may *add* mechanics of their
+  own on top (refined 2026-11-29), but Core plays the same with or without them. Otherwise a tier
+  changes only what the override chain resolves the body, outfit, and animation set to.
 
 This keeps the base mode a whole game rather than half a game, keeps gameplay logic on the safe side
 of the Steam compliance boundary, and reduces the tier-delivered payload to an asset swap — the
