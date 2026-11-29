@@ -138,7 +138,18 @@ grab and pull-up, jump, roll to recover. Motion Matching vs blend spaces is **no
 Skeleton](../technical-briefs/TB-character-skeleton.md)), which GASP supports, so its ~500 clips
 should retarget cleanly. GASP covers stand and crouch locomotion plus vault/mantle/hurdle/climb. As far
 as known it has **no prone or belly-crawl data**, and no swing or wall-kick either — those need mocap,
-Cascadeur, or Fab packs (not yet checked against the owned-asset inventory).
+Cascadeur, or Fab packs.
+
+**Feminine locomotion data BOUGHT 2026-11-29 (Black Friday):** Gamma Studio **Female Movement
+(Unarmed)** (169 clips) + **Female Crouch (Unarmed)** (69 clips). Vicon optical, hand-cleaned, 120 fps,
+on the UE5 Manny/Quinn skeleton (IK Rig → MetaHuman), root motion on locomotion/turns/transitions;
+8-direction walk/jog/run with Start/Loop/Stop, turn-in-place, moving turns, "box" direction changes,
+crouch↔stand. Same studio layout and naming across both, so stance switches stay one performer's gait.
+**Check on import:** whether an unarmed sprint exists (the bundle copy only mentions a rifle sprint).
+Rejected at the same time: Kubold Female Movement Animset Pro (2016, 3.4★), Digital Kinetics Female
+Locomotion (right structure, only 54 clips), Gamma Ultimate bundle ($641, mostly firearm sets).
+**Still missing: prone / belly crawl, rolls, ledge hang, swing, wall-kick** — prototype from Mixamo;
+ship from Reallusion ActorCore (check its game-distribution licence), Cascadeur or own mocap.
 
 **Suggested order:** (1) Motion Matching for stand/crouch/crawl on GMC + the trajectory adapter —
 cheap, most visible; (2) one warped montage (mantle) through GMC root motion — proves the hard part;
