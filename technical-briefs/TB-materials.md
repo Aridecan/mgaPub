@@ -17,7 +17,7 @@ All masters live under `Content/MGA/Materials/Master/`. All instances live next 
 | `M_Master_Character` | ✓ | ✓ | ✓ | Pri+SARE+MOHW+Def | Subsurface scattering on SARE.R; blush via Primary B-mix; soft shadow/highlight via signed Primary.A (shadow + highlight colours are instance parameters, with a switch to ignore A so UE lighting alone decides); preview-only debug colour switch | Female body skin, NPC skin |
 | `M_Master_CharacterTranslucent` | ✓ | — | ✓ | Pri (shared with the opaque slot) | Translucent counterpart of `M_Master_Character`: same front-end, Opacity = Primary.A; no inverse hull (the host mesh already draws the silhouette) | Partial-alpha regions on character meshes, e.g. the eye shadow over the eye |
 | `M_Master_Hair` | ✓ | ✓ | ✓ | Pri+SARE+MOHW+Def | Anisotropic highlight band driven by MOHW.B (highlight intensity); two-sided; dithered alpha for hair-card transitions | Front and back hair |
-| `M_Master_Eye` | ✓ | ✓ | ✓ | Pri+SARE | Iris emissive boost; no MOHW or Definition — eye reads at small screen size | Eyeballs and iris discs |
+| `M_Master_Eye` | ✓ | ✓ | ✓ (indices) | **none — procedural** | Ellipse masks on `EyeUV` (sclera, rings, iris bands, pupil, 2 catch-light flares), every size/offset an instance param; emissive flares + iris emissive boost; see [`M_Master_Eye` — procedural iris](#m_master_eye--procedural-iris-spec-2026-11-28) *(changed from Pri+SARE, Peter 2026-11-28)* | Eyeballs (sphere eyes) |
 | `M_Master_Cloth` | ✓ | ✓ | ✓ | Pri+SARE+MOHW+Def | No SSS; warp/weft Color 1 / Color 2 blend; MOHW.A drives wet-fabric darkening; physics-friendly (Chaos Cloth compatible); **Masked** blend mode: Opacity Mask = Primary.A × damage dissolve (Perlin vs `DamageState`, CB — Clothing) × LayerReveal (FB — Layer-Reveal Effects), with per-instance parameters in Custom Primitive Data; the inverse hull evaluates the same mask | Costumes, magical girl uniforms, vehicle interior fabric |
 | `M_Master_Architecture` | ✓ | ✓ | ✓ | Pri+SARE+MOHW, Def optional | Tri-planar fallback for large slabs; outline weight reduced vs character; MOHW.A drives rain-wet surface state; works for vertical surfaces only — horizontal slabs use `M_Master_Ground` | Buildings, props, mech panels, kerbs |
 | `M_Master_Foliage` | ✓ | ✓ | ✓ | Pri+SARE+MOHW | Two-sided; WPO wind animation; optional translucency for thin leaves; MOHW.A drives wet-leaf darkening | Trees, plants, mountain vegetation |
@@ -30,7 +30,15 @@ All masters live under `Content/MGA/Materials/Master/`. All instances live next 
 
 Blend mode is fixed per master, so translucency is a master-level feature (see [Adding a New Master](#adding-a-new-master)). A mesh that is mostly opaque but has a partially transparent region does **not** switch to a translucent master: the region goes on its own material slot. The opaque slot uses the opaque master and ignores Primary.A (authored 1.0) — **except `M_Master_Character`, which reads Primary.A as the signed soft shade** (see [Art Direction](../gdd/art-direction.md#primary-texture--rgba)); the translucent slot's faces sit on their own UV island, so the two meanings never share a texel. The translucent slot uses the `…Translucent` counterpart and reads Primary.A from the same texture. Only the faces that need it pay the translucent-pass costs (sorting, no depth write, reduced AO / SSR / contact shadows).
 
-Current pair: `M_Master_Character` + `M_Master_CharacterTranslucent` (the face eye-shadow slot). **To confirm at 5.8 adoption:** whether the Substrate Toon BSDF is supported in a Translucent material; if not, the translucent counterpart falls back to an unlit or standard Substrate BSDF.
+Current pair: `M_Master_Character` + `M_Master_CharacterTranslucent` (the face eye-shadow slot).
+
+**`M_Master_CharacterTranslucent` built 2026-11-28 (Peter).** It is a duplicate of the opaque master with these changes:
+- **Blend mode** is Translucent with **Grey Transmittance**. Colored Transmittance is not needed for a grey band.
+- **The Substrate Toon BSDF works in a Translucent material** (confirmed in 5.8), so the band keeps cel lighting.
+- **Opacity:** under Substrate, the output node's Opacity pin is disabled, and neither the Toon BSDF nor the Slab has an opacity input. Opacity comes from a **Substrate Coverage Weight** node instead: Toon BSDF → A, `Primary.A × OpacityScale` → Weight, Coverage Weight → Front Material. `OpacityScale` is an instance parameter (default 1.0), so alpha can be tuned without repacking the texture.
+- **The soft-shade lerps are disabled.** Their Alpha pins are unwired, with Const Alpha = 0, because here Primary.A means opacity, not shade. An unwired Lerp Alpha defaults to 0.5, not 0, so the 0 is required.
+
+Instance: `MI_FemaleBase_EyeShadow` (face textures, zone 17 = grey), on the eye-shadow slot of both FemaleBase meshes.
 
 ### Why `M_Master_Ground` skips cel and outline
 
@@ -78,6 +86,66 @@ The Toon BSDF pins are BaseColor, Metallic, Specular, Roughness, Normal, Emissiv
 | MOHW.A wetness | Not wired yet |
 
 The look target in [Art Direction](../gdd/art-direction.md) still applies. The specular/rim passes it describes are partly covered by the profile's specular ramp; rim is not implemented yet.
+
+### `M_Master_Eye` — procedural iris (spec 2026-11-28)
+
+*Decided by Peter 2026-11-28:* the eye is **procedural, not textured**, ported from his Blender `EyeMaterial` (`FemaleBase/Lesson60.blend`, originally from `Meghan/newbase56.blend`). Every shape is an ellipse mask on the eyeball's `EyeUV`, so it stays sharp at any size and every size and offset is an instance parameter. **Colours still come from the palette** (indices, through `MF_ColorSelector`). It is **lit**: the same Toon BSDF back-end and `TP_Character` profile as `M_Master_Character`, so lid and head shadows fall on the eye. The catch-light flares are emissive, so they never darken.
+
+**UV contract.** `EyeUV` is equirectangular, with the front of the eye at the centre of the tile and both front circles concentric at UV (0.5, 0.5). The second eye's U is mirrored (Mirror modifier, Mirror U), so the flares land on the same side of both eyes. Blender's V axis runs up and UE's runs down. The graph therefore flips V once at the start (`UV' = (U, 1 − V)`), which lets every offset below keep its Blender sign.
+
+**Core function `MF_EyeEllipseDistance`.** Inputs: UV (V2), Center (V2), DefaultScale (V2), Offset (V2), Size (V2). Output: `D = length((UV + Center + Offset) × DefaultScale × Size)`.
+- **Disc** of radius R: `AA(R − D)`.
+- **Ring:** `Disc(D_out, R_out) × (1 − Disc(D_in, R_in))`.
+- `AA(x) = saturate(x / max(fwidth(D), 1e-5))`, where `fwidth = abs(DDX) + abs(DDY)`. This gives a one-pixel antialiased edge. Blender used hard `>`/`<` tests, which shimmer at game distances.
+
+**Layering** (linear colour, in this order, matching Blender):
+
+1. `C = Sclera`
+2. `C = lerp(C, Line, OuterRing)`
+3. `C = lerp(C, IrisShade, IrisDisc)`
+4. `C = lerp(C, Pupil, PupilDisc)`
+5. `C = lerp(C, Line, InnerRing)`
+6. `F = max(Flare1, Flare2)`
+7. **BaseColor** = `C × (1 − F)`
+8. **EmissiveColor** = `F × FlareColor × FlareIntensity + IrisDisc × (1 − PupilDisc) × IrisShade × IrisEmissiveBoost`
+
+**Iris shading.** A second distance `D2` uses the iris Offset plus `IrisColorOffset`, with the iris Size. It splits the iris into three bands:
+- `D2 < IrisBrightRadius`: the bright band.
+- Between that and `IrisNormalRadius`: the base colour.
+- Outside `IrisNormalRadius`: the dark band. With the default offset this band sits at the top, under the lid, and the light spot sits low.
+
+This is done in HSV, changing only V, exactly as Blender does it. The `RGBToHSV` / `HSVToRGB` expressions are built in (5.8). Both work on linear colour, as Blender's do.
+- `RGBToHSV(Base)`, then split out V (the third channel).
+- Bright V = `V + (1 − V) × IrisBrighten`
+- Dark V = `V × (1 − IrisDarken)`
+- `Append(HS, new V)` → `HSVToRGB`
+
+(The same result in RGB: `Base × V′ / max(R, G, B)`, because hue and saturation are held fixed.)
+
+**Parameters and defaults.** UE values are in real UV units. Blender divided most inputs by 10 (or 100) inside its groups, and the UE column already includes that division.
+
+| Group | Parameter | UE default | Blender source |
+|---|---|---|---|
+| Global | Center | (−0.5, −0.5) | Center |
+| | DefaultScale | (1.29, 1.15) | DefaultScaling |
+| Palette | ScleraIndex / LineIndex / PupilIndex / IrisIndex / FlareIndex | 79 / 87 / 87 / 6 / 79 | White / Black / Black / Base Color (exact match to entry 6) / White |
+| Outer ring | Offset, Size, Radius | (0, 0), (1, 1), 0.11 | OR*, Outer Ring Radius 1.1 |
+| Iris | Offset, Size, Radius | (0, 0), (1, 1), 0.106 | IrisOffset, IrisSize, IrisRadius 1.06 |
+| Iris shade | IrisColorOffset | (0.02, 0.09) | (0.2, 0.9) |
+| | IrisBrightRadius / IrisNormalRadius | 0.051 / 0.111 | 5.1 / 11.1 (÷100) |
+| | IrisBrighten / IrisDarken | 1.0 / 0.8315 | 100 / 83.1475 (%) |
+| Pupil | Offset, Size, Radius | (0, 0), (1.23, 1.0), 0.04 | PupilSize (12.3, 10), Pupil Radius 0.4 |
+| Inner ring | OuterOffset, OuterSize, OuterRadius | (0, 0), (1.079, 1.0), **0.072** | IROuter*, IROuterRadius 0.18 |
+| | InnerOffset, InnerSize, InnerRadius | (0, 0.005), (1.136, 0.979), **0.068** | IRInner*, IRInnerRadius 0.17 |
+| Flare 1 | Offset, Size, Radius | (−0.056, −0.03), (1.499, 3.66), 0.05 | Flare1* |
+| Flare 2 | Offset, Size, Radius | (0.026, 0.055), (0.935, 3.792), 0.031 | Flare2* |
+| Emission | FlareIntensity / IrisEmissiveBoost | 1.0 / 0.0 | (Blender was all-emission) |
+
+**Inner-ring radius trap.** Blender's inner-ring group divides the radius by the vector (10, 10, 1), then feeds the result to a float compare. Blender converts a vector to a float by averaging its components, so 0.18 becomes (0.018 + 0.018 + 0.18) / 3 = 0.072, not 0.018. Peter tuned the ring by eye against that value, so the UE defaults use it. At 0.018 the ring would sit inside the pupil and vanish.
+
+**Back-end.** Toon BSDF → Front Material, with `TP_Character` bound and Metallic 0. Specular and Roughness are constants; tune them in the test level. There is no Normal input, no MOHW and no Definition texture. The outline is the eyes' own Overlay Material (see the outline decision), not part of this graph.
+
+**Instances.** FemaleBase has one eye slot (`EyeMaterial_001`) covering both spheres, so it takes one instance, `MI_FemaleBase_Eye`. Different colours per eye (heterochromia) would need the two spheres on separate slots, which is what the `MI_<Owner>_Eye_L` pattern below allows.
 
 ---
 
