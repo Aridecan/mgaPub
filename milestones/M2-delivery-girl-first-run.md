@@ -245,6 +245,13 @@ X in this line of work, and it is a **stretch goal** here, otherwise M3. You can
 Pulled forward from M3 if the pillars land early. Small, self-contained, and the highest-value thing
 available to add:
 
+> **Status 2026-11-29: working in the editor; packaged check pending.** Peter pulled this forward early,
+> since packaging comes later anyway. It's built as a general **asset-override table** (see
+> [Content & DLC — Asset Overrides](../gdd/content-and-dlc.md#asset-overrides-tier-substitution)). Spicy maps
+> the Core body and its material to the Spicy ones. Both directions were verified in the editor, by
+> deactivating and reactivating Spicy. The acceptance-matrix body-identity assertion below still needs the
+> character in the cook (WS6 + WS7).
+
 - The **Spicy** GameFeature plugin carries a **full body mesh** (no Twitch-safe coverage).
 - On Spicy activation, the override chain **resolves Nessa's body to the Spicy mesh**; base-only
   resolves to the covered body.

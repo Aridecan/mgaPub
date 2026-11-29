@@ -80,6 +80,32 @@ Official content packages (Base, Spicy, Super Spicy, localization, region overri
 
 ---
 
+## Asset Overrides (tier substitution)
+
+*Built 2026-11-29 for the CoreX-M2 stretch goal (the Spicy body override).* This is how a content tier swaps **assets**: a body, a material, later clothing, headwear and animation sets. It works alongside the M1 content-advisory override, which swaps **behaviour** through a provider subclass. Both use the same registration pattern: a reusable `UGameFeatureAction` in the tier's GameFeatureData registers on activation and unregisters on deactivation.
+
+| Piece (`Source/OGMMGA/.../AssetOverride/`) | Role |
+|---|---|
+| `UAridGAssetOverrideTable` (data asset) | One tier's substitutions: a `Rank` (base 0, Spicy 1, Super Spicy 2) and a map **base asset → tier asset**. Both sides are soft references, so nothing loads until it is resolved. |
+| `UAridGAssetOverrideAction` (GameFeatureAction) | Holds a **hard** reference to the tier's table, so the table cooks into the tier's own container. Registers the table on activation and unregisters it on deactivation. |
+| `UAridGAssetOverrideSubsystem` (engine subsystem) | Keeps the registered tables sorted by rank, highest first. The first table that maps an asset supplies its substitute; if none does, the original asset is used. |
+| **Resolve Asset Override** (Blueprint node) | Returns the active substitute, loaded, with the same type as the input. A base-only install returns the input unchanged. |
+
+**Rules**
+
+- **The table lives in the tier's plugin content** (Spicy: `/Spicy/Characters/FemaleBase/DA_SpicyAssetOverrides`). Its keys point at base assets, which is the allowed direction (tier → base). Base content never references tier content, so the leak-audit gate needs no change.
+- **Lookups are single-hop.** If a higher tier replaces a lower tier's substitute, it maps the **base** asset at its higher rank; it does not chain through the lower tier's entry. Two tables of the same rank that map the same asset are a content error, and a warning is logged.
+- **Ask, don't name.** Any code that picks an asset a tier might replace runs it through Resolve. Today that's `BPC_CharacterAssembly`, in two places:
+  - the body mesh from the character definition, before **Set Skeletal Mesh Asset**;
+  - each slot's material, before **Create Dynamic Material Instance**. The material has to be resolved too, because the Spicy body material is what points at the Spicy textures.
+- **Tier-only colour zones** (the Spicy body's zone 6) are ordinary entries in the character's colour maps, such as `Color 1/2 Index 6` in `DA_Nessa.BodyColors`. They are palette numbers, not assets, and do nothing on the base body, which has no pixels in that zone.
+
+**Trap:** actions run only when a tier **activates**. After you edit a tier's GameFeatureData or its table, restart the editor, or deactivate and reactivate the tier, before testing.
+
+**Spicy today:** `SK_FemaleBase_Core` → `SK_FemaleBase_Spicy`, and `MI_FemaleBase_Body` → `MI_FemaleBase_Body_Spicy`. Verified in the editor 2026-11-29 in both directions: Spicy active gives the Spicy body, and Spicy deactivated gives the Core body. The packaged-build check (the M2 acceptance-matrix body-identity assertion) waits until the character is in the cook (M2 WS6 and WS7).
+
+---
+
 ## Related
 
 - [Manifesto — Boot Lifecycle](manifesto.md#10-the-boot-lifecycle-is-supported)
