@@ -108,6 +108,42 @@ port. Unlike GMC, the plugins involved are all Epic's, so none of the precompile
 engine-version problems that GMC's marketplace packaging raised should apply — but pose databases add
 package size and the search adds runtime cost, both worth measuring when it happens.
 
+### Who does what — reconfirmed 2026-11-29
+
+Peter's planned motion set: walk, run, sprint, crouch, crawl, belly (soldier) crawl, plus parkour —
+grab and pull-up, jump, roll to recover. Motion Matching vs blend spaces is **not either/or**:
+
+| Need | Tool | Why |
+|---|---|---|
+| Walk / run / sprint (analog speed) | **Motion Matching** | Stride follows speed continuously; blend spaces interpolate fixed loops (foot slide, "gear change" feel) |
+| Crouch, crawl, belly crawl | **Motion Matching** — one pose database per stance, picked by a **Chooser** keyed on stance | Starts, stops, pivots and turn-in-place come from the search instead of hand-wired states |
+| Stance changes (stand↔crouch↔prone) | Transition clips in the databases, or montages | The search only finds a transition the data contains |
+| Mantle, vault, ledge grab, pull-up | **Montages + Motion Warping**, selected by Chooser (the GASP pattern) | Root-motion moves that must land on a specific ledge — a movement problem, not a pose search |
+| Jump take-off/landing, roll-to-recover | Either: GASP matches landings; set-piece moves like the roll are montages | |
+| Aim offsets, leans, additive layers | **Blend spaces** | They stay — just not as the locomotion layer |
+
+**GMC findings (checked against the GMCv2 2.3.9 headers, 2026-11-29):**
+
+- **Root-motion montages are first-class in GMC** — `FGMC_RootMotionExtractionSettings`,
+  `FGMC_RootMotionVelocitySettings`, a GMC montage wrapper, server-auth prediction modes. Parkour
+  montages driven through GMC are a supported path.
+- **GMC has no trajectory / Pose Search integration.** Motion Matching needs a predicted trajectory;
+  GASP builds it from `CharacterMovementComponent`. Needed: a small C++ adapter that turns GMC
+  velocity + input history into the Pose Search trajectory. Bounded work.
+- **Motion Warping is the real port.** Epic's warping assumes CMC's root-motion path. Under GMC,
+  either feed warp targets into GMC's root-motion velocity (`PostProcessAnimRootMotionVelocity` is
+  the hook) or write a custom warp.
+
+**Data, not tech, is the cost.** The target skeleton is MetaHuman ([TB — Character
+Skeleton](../technical-briefs/TB-character-skeleton.md)), which GASP supports, so its ~500 clips
+should retarget cleanly. GASP covers stand and crouch locomotion plus vault/mantle/hurdle/climb. As far
+as known it has **no prone or belly-crawl data**, and no swing or wall-kick either — those need mocap,
+Cascadeur, or Fab packs (not yet checked against the owned-asset inventory).
+
+**Suggested order:** (1) Motion Matching for stand/crouch/crawl on GMC + the trajectory adapter —
+cheap, most visible; (2) one warped montage (mantle) through GMC root motion — proves the hard part;
+(3) the rest of the parkour set.
+
 ## Carried forward from M2
 
 | Item | Note |
