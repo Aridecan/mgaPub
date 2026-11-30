@@ -282,7 +282,7 @@ beyond the one megablock.
 |---|-----------|-------|--------|--------|
 | **1** | Nessa body + hair out of Blender into UE — export, skeleton, skinning, master-material hookup | Peter drives | L | **Done** (P4 CL 172/178/182): body, materials, front + back hair; sphere eyes + procedural `M_Master_Eye` + translucent eye shadow (CL 186, 2026-11-28) |
 | **2** | Character spawn pipeline — scale → morph → sockets → empty clothing step → Chaos Cloth init | split | M | **Done 2026-11-27** (P4 CL 183, [#33](https://github.com/Aridecan/mgaPub/issues/33)) |
-| **3** | GMC integration — locomotion, third-person camera, on the M1 WS4 `IA_`/`IMC_` assets | split | M | **In progress 2026-11-28** ([#34](https://github.com/Aridecan/mgaPub/issues/34)); TestLevel first, megablock after |
+| **3** | GMC integration — locomotion, third-person camera, on the M1 WS4 `IA_`/`IMC_` assets | split | M | **Done 2026-11-30** (P4 CL 187/188/189, [#34](https://github.com/Aridecan/mgaPub/issues/34)): GMC pawn walk/jog/jump on a Manny stand-in retarget, camera zoom + pitch limits, stick dead zones, Nessa at 160 cm (capsule 80, mesh Z -82 for GMC's ~2 cm floor hover), hand-fitted physics asset with jiggle-ready breast bodies. Megablock walk moves to WS4 |
 | **4** | Megablock bake — one superblock verified, then the other eight, submitted to P4 | Peter drives (modal tool) | L | Not started |
 | **5** | Audio — ambient bed, physical materials on baked surfaces, surface-driven footsteps through the M1 submixes | split | S | Not started |
 | **6** | Main menu → Game Modes → Delivery Girl → level load → possess | Peter drives UMG, I guide | S | Not started |
