@@ -48,7 +48,7 @@ Full diegetic and design detail is in [UI/UX](../gdd/ui-ux.md). This brief defin
 
    Inventory is **not** a phone section. The phone screen shows an **Inventory** entry that opens the physical inventory screen (UC6), the same screen the dedicated inventory input opens. It appears here for convenience only; the screen does not depend on the phone.
 
-3. **A System button is always visible on the phone screen.** It opens the out-of-fiction options — the same seven items available in the Lost Phone Menu (see UC3).
+3. **A System button is always visible on the phone screen.** It opens the out-of-fiction options — the same eight items available in the Lost Phone Menu (see UC3).
 
 **Phone access and time:** The world continues around Meghan while the phone is open. Accessing the phone in an unsafe environment is a player choice with real consequences. Players who prefer a safety net can enable **Pause in In-Game Menu** in Gameplay Settings (see [CB-settings-menu](CB-settings-menu.md)). Opt-in, off by default.
 
@@ -74,11 +74,14 @@ Full diegetic and design detail is in [UI/UX](../gdd/ui-ux.md). This brief defin
    | **Tutorials** | Browse unlocked OOC tutorial entries — game mechanics reference |
    | **Memories** | Rewatch previously-seen cutscenes — see UC5 |
    | **Action Bar** | Configure action bar slots, folders, form-specific and grapple bars, profiles — see [CB-action-bar UC3](CB-action-bar.md) |
+   | **Return to Title Menu** | Leave the session and go back to the title menu (added 2026-11-30) |
    | **Exit to Desktop** | Close the game |
 
-   The Lost Phone Menu also shows an **Inventory** entry that opens the physical inventory screen (UC6). It is listed separately from the seven out-of-character options because inventory is in-fiction; it is not an OOC option.
+   The Lost Phone Menu also shows an **Inventory** entry that opens the physical inventory screen (UC6). It is listed separately from the eight out-of-character options because inventory is in-fiction; it is not an OOC option.
 
 2. **The player selects the option they need.**
+
+**First build (CoreX-M2, Delivery Girl, 2026-11-30):** `WBP_SystemMenu`, opened by `IA_PhoneMenu` (no phone exists yet, so this is the Lost Phone Menu case). It shows only the options that work so far: **Resume**, **Settings**, **Return to Title Menu**, **Exit to Desktop**. The rest appear as their systems land. The world isn't paused (the default).
 
 **This menu is always reachable** regardless of phone status. It exists as a hardware-level input — Meghan's phone being absent does not prevent the player from saving, adjusting settings, reconfiguring the action bar, or reviewing how a system works. The Tutorials entry provides access to the OOC mechanics encyclopedia — see [CB-tutorials](CB-tutorials.md).
 
@@ -87,13 +90,13 @@ Full diegetic and design detail is in [UI/UX](../gdd/ui-ux.md). This brief defin
 ### UC3 — Accessing OOC Options from the Phone Menu
 
 **Actor:** The player
-**Goal:** Reach Save, Load, Settings, Tutorials, Memories, Action Bar, or Exit without dismissing the phone
+**Goal:** Reach Save, Load, Settings, Tutorials, Memories, Action Bar, Return to Title, or Exit without dismissing the phone
 **Trigger:** Player taps the System button on the phone interface
 
 **Step by step:**
 
 1. **Player taps the System button** on the phone screen.
-2. **The same seven out-of-fiction options** from the Lost Phone Menu appear: Save, Load, Settings, Tutorials, Memories, Action Bar, Exit to Desktop.
+2. **The same eight out-of-fiction options** from the Lost Phone Menu appear: Save, Load, Settings, Tutorials, Memories, Action Bar, Return to Title Menu, Exit to Desktop.
 3. **Player handles their business and returns to the phone's in-fiction sections.**
 
 ---
@@ -166,7 +169,7 @@ If Meghan's phone is taken or lost:
 - Eye implant widgets continue to function (loaded into implants, not streamed from phone)
 - Widgets cannot be reconfigured without the phone
 - **The inventory screen is unaffected.** It is a physical interface, gated by reach, not by the phone (UC6)
-- The out-of-character options (Save, Load, Settings, Tutorials, Memories, Action Bar, Exit) remain available via the Lost Phone Menu
+- The out-of-character options (Save, Load, Settings, Tutorials, Memories, Action Bar, Return to Title, Exit) remain available via the Lost Phone Menu
 
 Lost phone scenarios may be scripted mission events or may occur organically through the pipeline capture system. See [UI/UX open items](../gdd/ui-ux.md).
 
