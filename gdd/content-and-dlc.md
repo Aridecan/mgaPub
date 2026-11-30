@@ -99,6 +99,7 @@ Official content packages (Base, Spicy, Super Spicy, localization, region overri
 - **Ask, don't name.** Any code that picks an asset a tier might replace runs it through Resolve. Today that's `BPC_CharacterAssembly`, in two places:
   - the body mesh from the character definition, before **Set Skeletal Mesh Asset**;
   - each slot's material, before **Create Dynamic Material Instance**. The material has to be resolved too, because the Spicy body material is what points at the Spicy textures.
+- **Tag every entry when you author it.** Each override entry is `{Asset, ContentTags}`: a gameplay-tag container limited to `Content.*` (`Content.Nudity`, `Content.Explicit`; the vocabulary lives in base config `Config/Tags/AridGContentTags.ini`). An untagged entry is a content error. *Decided 2026-11-30:* nothing reads the tags yet. They're recorded now so that the future Sensitive Content filter (Streamer Mode etc.) never needs anything retro-tagged. When that filter is built, a disabled entry falls through to the next lower-rank table, not straight to base.
 - **Tier-only colour zones** (the Spicy body's zone 6) are ordinary entries in the character's colour maps, such as `Color 1/2 Index 6` in `DA_Nessa.BodyColors`. They are palette numbers, not assets, and do nothing on the base body, which has no pixels in that zone.
 
 **Trap:** actions run only when a tier **activates**. After you edit a tier's GameFeatureData or its table, restart the editor, or deactivate and reactivate the tier, before testing.
