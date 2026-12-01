@@ -286,7 +286,7 @@ beyond the one megablock.
 | **4** | Megablock bake — one superblock verified, then the other eight, submitted to P4 | Peter drives (modal tool) | L | Not started |
 | **5** | Audio — ambient bed, physical materials on baked surfaces, surface-driven footsteps through the M1 submixes | split | S | Not started |
 | **6** | Main menu → Game Modes → Delivery Girl → level load → possess | Peter drives UMG, I guide | S | **Done 2026-11-30** (P4 CL 191, [#39](https://github.com/Aridecan/mgaPub/issues/39)): Game Modes screen → Delivery Girl → TestLevel (megablock swaps in with WS4), Nessa possessed with game-only input; in-game system menu on `IA_PhoneMenu` (Resume / Settings / Return to Title Menu / Exit to Desktop) via `BPI_MenuHost`. Rough edges in [#41](https://github.com/Aridecan/mgaPub/issues/41) |
-| **7** | CI — GMC cooks/stages as a runtime plugin, map + character in the cook, gates stay green, frame time captured | I drive | M | **Spike done 2026-07-28** (GMC builds, cooks, stages, boots on Odachi); map + character cook not started |
+| **7** | CI — GMC cooks/stages as a runtime plugin, map + character in the cook, gates stay green, frame time captured | I drive | M | **In progress 2026-12-01** ([#42](https://github.com/Aridecan/mgaPub/issues/42)). Spike done 2026-07-28 (GMC builds, cooks, stages, boots on Odachi). CrowdBLD + deps disabled in CI (P4 CL 192), TestLevel in `MapsToCook` (CL 194); Full build, audit, body-identity assertion, frame time to go |
 
 ### Sequencing
 
