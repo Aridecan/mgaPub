@@ -28,7 +28,7 @@ This brief adds the **Core body underwear**: a garment that is part of the Core 
 
 In the FemaleBase .blend (`VisualArt/blender/characters/FemaleBase/LessonNN.blend`):
 
-- **Object `Underwear`**: a mesh, no parent requirement (the export binds it to the rig). Model it **over the Core-state body**, with `CoreRemove` at 1.0 and `Bust` at 0. That is the rest shape the Core export folds into, so it's the shape the underwear is bound against.
+- **Object `Underwear`**: a mesh, no parent requirement (the export binds it to the rig). Model it **over the Core-state body**, with `CoreRemove` at 1.0 and `Bust` at 0. That is the rest shape the Core export folds into, so it's the shape the underwear is bound against. The garment must also clear the **explicit** body (`CoreRemove` 0) everywhere it covers. The real garment does this (authored in Marvelous Designer, shrinkwrapped in Blender 2026-12-02), so nothing shows even if `CoreRemove` slips in the .blend.
 - **Coverage:** the [Twitch VTuber minimum-cover standard](../gdd/content-and-dlc.md): genitals, buttocks, hips, nipples, underbust. Fully opaque, no sheer or cut-out areas that read as implied nudity. Re-check against the live policy before ship and marketing claims (snapshot in `mga/reference/twitch-vtuber-coverage-policy.md`).
 - **Material:** one slot, named `Underwear`, on the master character material's zone convention. It gives UE its own section and MI.
 - **No shape keys, no vertex groups, no Armature modifier needed.** The export creates them. Any that exist are replaced.
@@ -60,9 +60,11 @@ The existing checks stay. Underwear is its own object, so the Core vs Spicy **Bo
 - **Mesh sets.** Core = `{Body, Face, Eyes, Underwear}`, Spicy = `{Body, Face, Eyes}`. Spicy carrying `Underwear` is a FAIL (it would mean the export set leaked).
 - **Underwear.** Morphs exactly `[Basis, Bust]`, every vertex weighted, sums ~1, no orphan groups.
 - **Coverage (the streamer-safety assertion).** This runs on the **Core FBX**. The check runs at `Bust` 0, 0.5 (Nessa) and 1. The `StreamCover` vertex ids come from the .blend (the FBX doesn't carry that group, and the vertex order is preserved). For each covered Body vertex, cast a ray outward along its normal against `Underwear`:
-  - **hit within 1.0 cm** → covered;
+  - **hit within 1.5 cm** → covered;
   - **no hit** → FAIL: *uncovered*;
-  - **hit beyond 1.0 cm** → FAIL: *gap* (the garment floats, and the skin would show at grazing angles).
+  - **hit beyond 1.5 cm** → FAIL: *gap* (the garment floats, and the skin would show at grazing angles).
+
+  *Gap limit raised from 1.0 to 1.5 cm on 2026-12-02 (Peter).* The real garment's crotch is shaped over the **explicit** body, which keeps it covered in Blender even at `CoreRemove` 0 and removes the camel toe for Twitch. That leaves it standing about 1.1 cm off the flatter Core crotch on purpose. The skin in **bridged areas** (the cleft between the buttocks, the cleavage under the gore) is left out of `StreamCover`, because the fabric bridges it by design.
 
   Then cast inward along the normal, up to 0.5 cm: a hit means the garment sits **inside** the skin. That's a FAIL: *poke-through*, the skin renders over the garment.
 
