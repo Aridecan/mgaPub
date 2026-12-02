@@ -117,4 +117,5 @@ The export runs with user prefs (it needs Auto-Rig Pro); the validator runs with
 
 - Underwear **style and colour** (Peter's design call).
 - The **Spicy-side removable underwear garment**: belongs with the clothing system, not this brief.
+- **Backfaces** (seen in game 2026-12-02): the underwear is single-layer, so the gore disappears when the camera sees it from behind. The real fix is the two-sided clothing master (recorded in [M3 candidates](../milestones/M3-candidates.md) under Clothing). Until then, the underwear MI can switch on **Two Sided** under *Material Property Overrides*, without changing `M_Master_Character`.
 - Whether the Core textures' explicit-region zones still need a neutral fill once the underwear covers them. They're still visible through any gap the coverage tolerance allows, so keep them neutral for now.
