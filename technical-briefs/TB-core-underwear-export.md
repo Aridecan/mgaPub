@@ -69,6 +69,7 @@ The existing checks stay. Underwear is its own object, so the Core vs Spicy **Bo
   Then cast inward along the normal, up to 0.5 cm: a hit means the garment sits **inside** the skin. That's a FAIL: *poke-through*, the skin renders over the garment.
 
   All three report counts plus the worst vertex ids, so Peter can select them in Blender. The distances are in Blender centimetres at Meghan's 170 cm scale. They're starting values to tune once there's a real garment, not decided numbers.
+- **Orientation** (added 2026-12-02). Every Underwear face, and every custom normal, must point away from the nearest Body surface. The first real export shipped the bra with its faces flipped, and it rendered inside-out in UE. Inward faces or normals are a FAIL that lists the face ids.
 - The validator **exits 1 on any FAIL**, as it does today.
 
 **Bust range:** `Bust` 0 is the maximum (G) and 1 the reduction extreme (AA). The check samples both ends plus Nessa's 0.5 rather than assuming the ends bound the middle. **Ray directions** are vertex normals smoothed over the 1-ring (2 passes): inside the region `CoreRemove` collapses, the skin folds on itself, so single-vertex normals point anywhere (without smoothing, 3 midline crotch vertices false-flagged on the test garment).
