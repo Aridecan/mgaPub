@@ -324,6 +324,8 @@ Clothing uses the **Marvelous Designer → Unreal Engine** pipeline:
 3. **Chaos Cloth** — Physics simulation applied per the Marvelous Designer → UE tutorials
 4. **Shape key** — Clothing meshes carry a corresponding breast size morph target copied from the body mesh; the same morph value is applied at spawn to prevent clipping
 
+The **Core underwear** is the exception: it's part of the Core body mesh, not a clothing garment. It's modelled in Blender and exported with the Core body, with weights and the breast morph derived by the export script. See [TB - Core Underwear Export](../technical-briefs/TB-core-underwear-export.md).
+
 Hair is **not** made in Marvelous Designer — it is hand-modelled in Blender using the 2AM skull-cap method described above.
 
 ### Spawn-Time Pipeline
