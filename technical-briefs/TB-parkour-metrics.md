@@ -48,6 +48,18 @@ Built in `TestLevel` (colour per band, `MI_Gym_*` in `/Game/MGA/Maps/Gym`, label
 | Drop tower, 2 - 6 m | Landings look correct | No fall damage exists yet |
 | Blockers: 400 cm wall; 330 cm roof from the ground and from the 120 cm dumpster | Not reachable | Pass |
 
+### Gym results, run 2 (2026-12-03, Peter)
+
+Settings changed to an **average untrained 160 cm woman** (Peter: raise them later as Running and the other skills progress), P4 CL 206: walk 200 -> **135**, full-stick run 800 -> **330**, `MaxStepUpHeight` 50 -> **45**, `JumpVelocity` 450 -> **250** (about 32 cm of rise). Realistic sprint for later: about 600 (`IA_Sprint` still unbound).
+
+| Test | Result | Consequence |
+|---|---|---|
+| Stairs 15 / 30 cm | Walk up | Pass |
+| Stairs 45 cm | First step needs a jump, the rest walk | Gym error, not a GMC one: that staircase sat 0.5 cm above the floor surface (floor top is z -0.5), so its first step was 45.5 cm. Lower the 30 and 45 cm staircases by 0.5 cm. Lesson: **build to the floor surface, and keep step heights a little under the limit** |
+| 50 cm box | Cannot walk up | Pass: 50 is now the first vault height |
+| Gaps at run speed | 250 cm cleared, 300 cm not (5 tries) | Longer than flat-ground physics (about 0.5 s in the air at 330 = ~165 cm) because **step-up catches the far edge while falling**: she can land up to 45 cm below the platform top and still step onto it, which adds air time. That stands in for a hands-and-knees catch until the M3 ledge grab exists. Record as: **running jump ~250 cm at run speed, step-up assisted** |
+| Run animation | Does not kick in | `BS_Locomotion` puts Walk at 100 and Jog at 800 on a 0 - 800 axis, so at 330 the blend is mostly walk. Move the samples to the new speeds |
+
 ---
 
 ## Height bands
