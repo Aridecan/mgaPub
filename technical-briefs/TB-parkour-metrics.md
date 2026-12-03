@@ -34,6 +34,20 @@ Approximate, from standard proportions. The gym measures the real values.
 | Jump reach | ~245 cm (GMC jump height still to be measured in the gym) |
 | Capsule | radius per BP_NessaPawn, half-height 80 |
 
+### Gym results, run 1 (2026-12-03, Peter, GMC walk/jog/jump only)
+
+Built in `TestLevel` (colour per band, `MI_Gym_*` in `/Game/MGA/Maps/Gym`, labels in the `Gym Labels` folder). Movement settings at the time (`BPC_NessaMovement`): `MaxDesiredSpeed` 800, `MaxStepUpHeight` 50 (GMC default), `MaxStepDownHeight` 50, `WalkableFloorAngle` 45. No sprint: `IA_Sprint` is mapped in `IMC_OnFoot` but not bound on the pawn.
+
+| Test | Result | Consequence |
+|---|---|---|
+| Stairs 15 / 30 / 45 cm risers | Walk up | Pass |
+| Step-up | The 50 cm box walks up | GMC's default step-up (50) is above the Step band (<= 45). Set `MaxStepUpHeight` to 45, so 50 cm stays the first vault height |
+| Jump, feet onto box | 70 and 90 yes, 110 no | Feet clear somewhere in 90 - 110 cm. Plain jumping covers most of the Vault band; everything from 110 up needs the M3 moves, as the bands assume |
+| Ramps, ~20 degrees | Walkable | Pass |
+| Gaps, running at full stick | 100 cm crossed **without jumping** (falls briefly, plays the land animation, step-up catches the far edge); every gap up to 350 cm cleared **with** a jump | Not a valid measurement yet: 800 cm/s is sprint speed, not a jog. Re-run once jog and sprint speeds are set |
+| Drop tower, 2 - 6 m | Landings look correct | No fall damage exists yet |
+| Blockers: 400 cm wall; 330 cm roof from the ground and from the 120 cm dumpster | Not reachable | Pass |
+
 ---
 
 ## Height bands
