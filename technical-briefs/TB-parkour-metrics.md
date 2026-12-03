@@ -55,7 +55,7 @@ Settings changed to an **average untrained 160 cm woman** (Peter: raise them lat
 | Test | Result | Consequence |
 |---|---|---|
 | Stairs 15 / 30 cm | Walk up | Pass |
-| Stairs 45 cm | First step needs a jump, the rest walk | Gym error, not a GMC one: that staircase sat 0.5 cm above the floor surface (floor top is z -0.5), so its first step was 45.5 cm. Lower the 30 and 45 cm staircases by 0.5 cm. Lesson: **build to the floor surface, and keep step heights a little under the limit** |
+| Stairs 45 cm | First step needs a jump, the rest walk | Gym error, not a GMC one: that staircase sat 0.5 cm above the floor surface (floor top is z -0.5), so its first step was 45.5 cm. Both staircases lowered 0.5 cm; **45 cm steps then walk up, confirmed in PIE**. Lesson: **build to the floor surface, and keep step heights a little under the limit** |
 | 50 cm box | Cannot walk up | Pass: 50 is now the first vault height |
 | Gaps at run speed | 250 cm cleared, 300 cm not (5 tries) | Longer than flat-ground physics (about 0.5 s in the air at 330 = ~165 cm) because **step-up catches the far edge while falling**: she can land up to 45 cm below the platform top and still step onto it, which adds air time. That stands in for a hands-and-knees catch until the M3 ledge grab exists. Record as: **running jump ~250 cm at run speed, step-up assisted** |
 | Run animation | Does not kick in | `BS_Locomotion` puts Walk at 100 and Jog at 800 on a 0 - 800 axis, so at 330 the blend is mostly walk. Move the samples to the new speeds |
