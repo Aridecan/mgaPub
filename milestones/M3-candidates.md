@@ -155,6 +155,25 @@ ship from Reallusion ActorCore (check its game-distribution licence), Cascadeur 
 cheap, most visible; (2) one warped montage (mantle) through GMC root motion — proves the hard part;
 (3) the rest of the parkour set.
 
+## City layout and parkour-legal geometry
+
+**Added 2026-12-02 (Peter).** M2 WS4 stays a bake; this is M3 prep that runs beside it. Decided:
+build the **parkour measurements before the parkour moves**, so every building placed from now on is
+legal for the moves when they arrive.
+
+- **[TB - Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)** — height bands, dead zones,
+  gaps, drops, surfaces, sized for the shortest playable character (Nessa, 160 cm). Draft numbers,
+  confirmed in a **grey-box gym** Peter builds (walkable with GMC today).
+- **Height zoning rescaled** to the 4.9 × 6.1 km core (private world doc), so the NE megablock spans
+  mid-ring corner → transition → low-rise edge.
+- **NE megablock block plan** (private world doc): block-type catalogue, a type per block, **L1 lifts
+  decided before any re-bake** (the roads are baked, CL 166), and 3–5 hand-placed hero routes.
+- **Authoring = block kits + hero routes**: PCG dresses alleys with measurement-legal clutter only;
+  shortcuts and blockers are hand-placed.
+- **Buildings need bake-and-strip too.** CityBLD buildings are generator output like the roads and are
+  dropped by a plugins-disabled cook; the M2 bake covers roads only.
+- **The moves** stay in the order recorded in the Motion Matching section above.
+
 ## Carried forward from M2
 
 | Item | Note |
