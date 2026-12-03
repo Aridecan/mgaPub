@@ -787,6 +787,7 @@ Systems the AI hooks into:
 ### Architecture decisions — blocked on prototyping
 
 - **Navigation:** NavMesh + NavLink with skill-gated vertical links (current leaning) — needs prototyping to confirm viability and authoring cost
+- **Body-gated traversal (added 2026-12-03, Peter):** capability is body × skill, not skill alone. A Heavy Worlder (195–210 cm) out-reaches the player but is stopped by narrow slots, crawl spaces and load-limited surfaces; an ROH (145–152 cm) is stopped by heights the player can mantle. First-pass traversal profiles (reach scale, clearance agent, load class) and the measured-value NavLink leaning are in [TB - Parkour Metrics](../technical-briefs/TB-parkour-metrics.md#other-bodies-npc-traversal-profiles)
 - **Chase replay buffer:** exact buffer duration (5–10 second range), skill check mechanics for replayed traversal, fallback pathfinding quality by difficulty tier
 - **Decision system:** Utility AI + GOAP + BT stimulus hybrid (current leaning) — needs implementation complexity evaluation
 - **Perception implementation:** visual cone + audio radius specifics, partial detection (shimmer equivalent for AI), STALKER integration

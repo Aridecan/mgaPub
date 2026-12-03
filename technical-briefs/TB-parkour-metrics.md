@@ -98,6 +98,33 @@ Grey materials with a grid texture so heights read at a glance. Lives under `/Ga
 
 ---
 
+## Other bodies: NPC traversal profiles
+
+**Added 2026-12-03 (Peter).** Enemies and other NPCs traverse too ([CB - Enemy AI](../creative-briefs/CB-enemy-ai.md): chase replay, skill-gated NavLinks), and their bodies range far wider than the players'. **Capability = body x skill.** The world bands above stay player-sized (D2); each NPC archetype carries a **traversal profile** that is read against the same geometry. First pass, to be designed with enemy AI:
+
+| Body | Height | Scale `s` (vs 160 cm) | High-mantle reach (230 x `s`) |
+|---|---|---|---|
+| ROH female / male | 145 / 152 cm | 0.91 / 0.95 | ~209 / ~219 cm |
+| Normal female / male | ~165 / 179 cm | 1.03 / 1.12 | ~237 / ~257 cm |
+| Heavy Worlder female / male | 195 / 210 cm | 1.22 / 1.31 | ~280 / ~301 cm |
+
+A profile has three parts:
+
+- **Reach** scales with `s`: the reach-limited bands (mantle, grab, wall-kick, jump gaps) scale by height. A Heavy Worlder steps over what Nessa must vault (a 105 cm railing is about his hip height) and mantles what she must wall-kick.
+- **Clearance**: shoulder width and crouch/crawl height. Narrow gaps between buildings, crawl spaces, vents and tight wall-kick slots exclude big bodies. In UE this is a separate **NavMesh supported agent** (radius/height) per body class, so those routes drop out of their navigation automatically.
+- **Load**: mass class against surfaces that carry a load limit (old fire escapes, corrugated or derelict roofs, skylights, rotten scaffolding). Light bodies cross them; heavy ones fall through or refuse them.
+
+**Escape routes by body (the design use).** Every pursuer type should have routes it cannot follow, beyond the skill check:
+- **Against Heavy Worlders**: narrow slots, crawl spaces, load-limited surfaces.
+- **Against ROH**: top-of-band heights (210 - 230 cm) that Nessa mantles and they cannot reach.
+- **Against Normals**: skill-gated moves (the existing CB design).
+
+Hero routes in the block plan should name which pursuer types they shake.
+
+**Implementation leaning (to prototype with enemy AI):** NavLinks carry the obstacle's **measured values** (height, gap, clearance, load), not a band label. Each profile evaluates them (reach x `s`, clearance, load, plus skill), so one link serves every body. Agent classes handle clearance; a query filter per profile handles the rest.
+
+---
+
 ## Open items
 
 - Confirm the band numbers in the gym (D2 basis is estimated).
