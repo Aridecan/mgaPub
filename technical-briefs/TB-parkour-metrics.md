@@ -52,6 +52,8 @@ Built in `TestLevel` (colour per band, `MI_Gym_*` in `/Game/MGA/Maps/Gym`, label
 
 Settings changed to an **average untrained 160 cm woman** (Peter: raise them later as Running and the other skills progress), P4 CL 206: walk 200 -> **135**, full-stick run 800 -> **330**, `MaxStepUpHeight` 50 -> **45**, `JumpVelocity` 450 -> **250** (about 32 cm of rise). Realistic sprint for later: about 600 (`IA_Sprint` still unbound).
 
+**Open (Peter, 2026-12-06): the jump is a fixed standing jump.** `BPC_NessaMovement` applies the same `JumpVelocity` (250, about 32 cm of rise) whatever her speed, so a running jump rises no higher than a standing one. A real running jump gets more height (and reach) from the approach speed. Later: scale the vertical impulse with ground speed (or add a separate running-jump velocity), then re-measure the jump-height and jump-gap rows of the gym. Confirmed in the one-block bake test: she cannot jump the 1 m roof parapets, which is right for a standing jump.
+
 | Test | Result | Consequence |
 |---|---|---|
 | Stairs 15 / 30 cm | Walk up | Pass |
