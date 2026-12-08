@@ -1,7 +1,11 @@
 # CoreX-M2 — Delivery Girl: First Run
 
-> **Status: defined 2026-07-27. Not started.** CoreX-M1 is still in progress; M2 begins as M1's
-> remaining workstreams close out. This is a living tracking doc — check items off as they land.
+> **Status 2026-12-08: in progress — Pillars A and D done, B one superblock of nine, C audio not
+> started.** The whole chain now runs in a packaged build in the real city: main menu → Game Modes →
+> Delivery Girl → `TerridynCity2Map` → Nessa at her door on the baked MB4-1/SB3-1 superblock
+> (Full build `mga-weekly` #101). **Remaining:** the other eight superblocks of MB4-1 (WS4), the
+> megablock frame time and data-layer check (WS4), and audio (WS5). Defined 2026-07-27; this is a
+> living tracking doc — check items off as they land.
 >
 > **Shape of the work:** two long poles that parallelize by owner — getting Nessa out of Blender and
 > into a packaged build (Peter, art + editor) and getting a slice of Terridyn to survive the cook
@@ -188,6 +192,11 @@ X in this line of work, and it is a **stretch goal** here, otherwise M3. You can
 
 ### Pillar B — The city survives the cook
 
+> **Status 2026-12-08:** one superblock (SB3-1) baked, cooked with the `*BLD` plugins disabled, and
+> walked in a packaged build — the "verify one superblock first" step is done (collision, streaming,
+> plugin-free cook). Still open: the other eight superblocks, the frame-time number, and the
+> runtime-data-layer check below. Details in the WS4 row.
+
 - **One megablock** (3×3 superblocks) of the NE Delivery Girl area baked to static meshes and
   submitted to P4. The area was earmarked for test game modes on 2026-06-11 for its low spoiler risk.
 - **The megablock lives inside `TerridynCity2Map` as its own runtime data layer**, not in a separate
@@ -281,13 +290,13 @@ beyond the one megablock.
 | # | Workstream | Owner | Effort | Status |
 |---|-----------|-------|--------|--------|
 | **1** | Nessa body + hair out of Blender into UE — export, skeleton, skinning, master-material hookup | Peter drives | L | **Done** (P4 CL 172/178/182): body, materials, front + back hair; sphere eyes + procedural `M_Master_Eye` + translucent eye shadow (CL 186, 2026-11-28) |
-| **1b** | Core underwear: garment on the Core body, export derives weights + `Bust`, validator asserts streamer coverage, Blender Stream Safe switch ([TB-core-underwear-export](../technical-briefs/TB-core-underwear-export.md)). Prerequisite for streaming the build | split (Peter models, I script) | S | **Designed 2026-12-01**; before WS4 |
+| **1b** | Core underwear: garment on the Core body, export derives weights + `Bust`, validator asserts streamer coverage, Blender Stream Safe switch ([TB-core-underwear-export](../technical-briefs/TB-core-underwear-export.md)). Prerequisite for streaming the build | split (Peter models, I script) | S | **Done 2026-12-02**: Marvelous Designer bra + briefs fitted on the Core body; `export_femalebase.py` builds Underwear with derived weights + `Bust`; validator passes the StreamCover coverage, gap (≤ 1.5 cm) and inward-face checks; Stream Safe Blender add-on. In the packaged build on Nessa |
 | **2** | Character spawn pipeline — scale → morph → sockets → empty clothing step → Chaos Cloth init | split | M | **Done 2026-11-27** (P4 CL 183, [#33](https://github.com/Aridecan/mgaPub/issues/33)) |
 | **3** | GMC integration — locomotion, third-person camera, on the M1 WS4 `IA_`/`IMC_` assets | split | M | **Done 2026-11-30** (P4 CL 187/188/189, [#34](https://github.com/Aridecan/mgaPub/issues/34)): GMC pawn walk/jog/jump on a Manny stand-in retarget, camera zoom + pitch limits, stick dead zones, Nessa at 160 cm (capsule 80, mesh Z -82 for GMC's ~2 cm floor hover), hand-fitted physics asset with jiggle-ready breast bodies. Megablock walk moves to WS4 |
-| **4** | Megablock bake — one superblock verified, then the other eight, submitted to P4 | Peter drives (modal tool) | L | Bake exists (P4 CL 166, 2026-07-28: 16 baked meshes) — status needs a review. **Also owns:** megablock in the cook (`TerridynCity2Map` was dropped from `MapsToCook` over a landscape edit-layer error with *BLD disabled) and the megablock frame time (`CI/frametime.ps1 -Map <map>`, next to the TestLevel baseline 5.3 ms / 188 fps) |
-| **5** | Audio — ambient bed, physical materials on baked surfaces, surface-driven footsteps through the M1 submixes | split | S | Not started |
-| **6** | Main menu → Game Modes → Delivery Girl → level load → possess | Peter drives UMG, I guide | S | **Done 2026-11-30** (P4 CL 191, [#39](https://github.com/Aridecan/mgaPub/issues/39)): Game Modes screen → Delivery Girl → TestLevel (megablock swaps in with WS4), Nessa possessed with game-only input; in-game system menu on `IA_PhoneMenu` (Resume / Settings / Return to Title Menu / Exit to Desktop) via `BPI_MenuHost`. Rough edges in [#41](https://github.com/Aridecan/mgaPub/issues/41) |
-| **7** | CI — GMC cooks/stages as a runtime plugin, map + character in the cook, gates stay green, frame time captured | I drive | M | **Done 2026-12-01** ([#42](https://github.com/Aridecan/mgaPub/issues/42)); acceptance matrix now a gating `Acceptance` stage in SCOPE=Release, before Publish (CL 204, proven on #90). Packaged Delivery Girl + Nessa in the cook (TestLevel in `MapsToCook`, CL 194); Spicy/SuperSpicy DLC cooks fixed (`-DlcPluginOnly` needs `-errorOnEngineContentUse`, CL 196); audit green; **acceptance matrix 4/4 incl. body identity** Core/Spicy/Spicy/Core (CL 200-202); frame time baseline TestLevel 5.3 ms / 188 fps on Odachi (`CI/frametime.ps1`, CL 203); base download 288 MB after re-disabling MetaHuman/NNE (#43, CL 199); first volunteer build `0.1.0-cxm2.87`. Megablock frame time moved to WS4 |
+| **4** | Megablock bake — one superblock verified, then the other eight, submitted to P4 | Peter drives (modal tool) | L | **SB3-1 of 9 done and walked in a packaged build 2026-12-08.** Buildings: CityBLD greybox styles + NTC districts (CL 210/211/216/219), one-block bake test in TestLevel (CL 212/213), SB3-1 (`db45A`–`db48D`) generated (CL 220) and converted to meshes (CL 223). Roads: re-baked per superblock with **MGA road materials only** — `M_MasterRoadLine` decal master, road presets with an explicit outer lane marking (a blank one falls back to a WorldBLD material), the CL 166 bake removed (CL 225–228); three neighbouring NE-corner road pieces (CL 233). In the cook: legacy landscape editor-only (CL 224), `PCG_RoadConform` volumes editor-only (CL 229), **`TerridynCity2Map` back in `MapsToCook`** (CL 234), and the reference gate skips the ~46.9k `*BLD`/editor-only actors the cook strips (CL 235). Cook: 0 errors, ~89.5k expected "invalid class" warnings from the stripped actors; base container 3.69 GB. Known: the road sits ~1 m above the terrain — the PCG conform's deliberate offset, accepted for now. **Left:** the other eight superblocks; megablock frame time (`CI/frametime.ps1 -Map`, vs TestLevel 5.3 ms / 188 fps); confirm the megablock is its own runtime data layer |
+| **5** | Audio — ambient bed, physical materials on baked surfaces, surface-driven footsteps through the M1 submixes | split | S | Not started. Unblocked: the baked SB3-1 surfaces are there to put physical materials and footsteps on |
+| **6** | Main menu → Game Modes → Delivery Girl → level load → possess | Peter drives UMG, I guide | S | **Done 2026-11-30** (P4 CL 191, [#39](https://github.com/Aridecan/mgaPub/issues/39)): Game Modes screen → Delivery Girl → TestLevel (megablock swaps in with WS4), Nessa possessed with game-only input. **2026-12-08 (CL 234):** Delivery Girl now opens `TerridynCity2Map` (GameMode override `GM_DeliveryGirl`, PlayerStart outside Nessa's home, `db47B` west slab); TestLevel stays reachable as a new **Parkour Test Level** entry. In-game system menu on `IA_PhoneMenu` (Resume / Settings / Return to Title Menu / Exit to Desktop) via `BPI_MenuHost`. Rough edges in [#41](https://github.com/Aridecan/mgaPub/issues/41) |
+| **7** | CI — GMC cooks/stages as a runtime plugin, map + character in the cook, gates stay green, frame time captured | I drive | M | **Done 2026-12-01** ([#42](https://github.com/Aridecan/mgaPub/issues/42)); acceptance matrix now a gating `Acceptance` stage in SCOPE=Release, before Publish (CL 204, proven on #90). Packaged Delivery Girl + Nessa in the cook (TestLevel in `MapsToCook`, CL 194); Spicy/SuperSpicy DLC cooks fixed (`-DlcPluginOnly` needs `-errorOnEngineContentUse`, CL 196); audit green; **acceptance matrix 4/4 incl. body identity** Core/Spicy/Spicy/Core (CL 200-202); frame time baseline TestLevel 5.3 ms / 188 fps on Odachi (`CI/frametime.ps1`, CL 203); base download 288 MB after re-disabling MetaHuman/NNE (#43, CL 199); first volunteer build `0.1.0-cxm2.87`. Megablock frame time moved to WS4. **2026-12-08:** the city map cooks through `MapsToCook` (Quick #100, Full #101); first city-map Release + publish = #102 |
 
 ### Sequencing
 
