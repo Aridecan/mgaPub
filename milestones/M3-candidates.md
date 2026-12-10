@@ -155,6 +155,39 @@ ship from Reallusion ActorCore (check its game-distribution licence), Cascadeur 
 cheap, most visible; (2) one warped montage (mantle) through GMC root motion — proves the hard part;
 (3) the rest of the parkour set.
 
+## X — The end-to-end delivery pipeline: submit → build → publish → distribute
+
+**Added 2026-12-09 (Peter).** **Not optional for M3:** the Test Bench tier promises **weekly
+untested builds from the end of M2** (`mga/stream/patreon-tiers.md`, locked 2026-12-08), so the
+pipeline has to run unattended the week M2 closes. M1 already built the middle of it: CI cooks every
+pak and DLC, the leak-audit gate, the 4-config acceptance matrix, SemVer pre-release versions, one 7z
+per component, and the tester release-notes template. What's missing is both ends.
+
+**Why it is CoreX-shaped:** two things can break the cycle late. First, a tier leak reaching a
+patron download: SuperSpicy is never in one, and the leak-audit gate must be a hard stop **before**
+anything leaves the build machine, not a report afterwards. Second, the baked data going stale on
+everyone, which happened on 2026-12-09 (above).
+
+1. **CI Mesh Partition bake and submit.** The authoritative whole-world bake runs on the build
+   machine (planned June 2026: local preview only, bake on CI) and **submits the compiled-section
+   packages**, so a sync gives up-to-date sections and PIE stops building placeholders. Constraints:
+   - the same engine build as the editors, or `ClassHashChanged` stales the result on arrival;
+   - RAM: a full rebuild needs ~128 GB+ to avoid thrashing, while routine nightlies rebuild only a
+     few sections;
+   - roads already need bake-and-strip, and CityBLD buildings do too (see the city section below).
+2. **Shared DDC: Zen on the rebuilt Synology (SSDs).** It makes the nightly cheap (DDC hits on
+   unchanged sections and shaders) and lets every machine reuse the CI build's payloads. Zen alone
+   does **not** fix stale sections; the submit in (1) does.
+3. **Publish.** Versioned 7z per component plus release notes from `manifest.txt`. Promote
+   sprint, milestone and weekly builds by channel, per the A/B/C bug-bar release process.
+4. **Distribute.** Patreon and SubscribeStar posts are the delivery vehicle (tier spec), so the files
+   need a host. **Open: which** (MEGA or another). Also open: links per tier, upload automation from
+   Jenkins, and where the Spicy archive goes, since it may only reach 18+ tiers.
+
+**Done when:** a P4 submit produces, with no hands on it, a weekly build that has passed the audit,
+been versioned and uploaded, and has a link ready to post, and a fresh sync of the editor shows
+`690 UpToDate`.
+
 ## City layout and parkour-legal geometry
 
 **Added 2026-12-02 (Peter).** M2 WS4 stays a bake; this is M3 prep that runs beside it. Decided:
@@ -184,7 +217,7 @@ legal for the moves when they arrive.
 | **Corrective bones (knee + shoulder)** | Added 2026-11-19. The ARP base body deforms cleanly in a walk, but under linear blend skinning the **knee folds badly when kneeling** and the **shoulder collapses as the arm rises**, even with the clavicle lifted. Plan: add the MetaHuman correctives (`*_correctiveRoot_*` with `_bck/_fwd/_in/_out`, `calf_kneeBack`, `clavicle_pec/scap`, `upperarm_bicep/tricep`) on the hierarchy recorded in [TB - Character Skeleton](../technical-briefs/TB-character-skeleton.md), weight them, and drive them from a post-process Anim BP (pose driver or Control Rig). Male base body needs the same pass |
 | **Breast jiggle physics** | Moved here by Peter 2026-11-19 (it was never M2 scope). AnimDynamics on the breast bones (ARP exports `c_breast_01/02_l/r`; decide whether those serve or dedicated `breast_l/r` are added), run **after** the spawn-time `Bust` bone offset, with mass/stiffness scaled by the bust value. Chaos Cloth collides with Physics Asset bodies, so chest bodies ride the breast bones. Pairs naturally with the correctives row above (same post-process Anim BP) |
 | **Step smoothing / foot IK at curbs** ([#44](https://github.com/Aridecan/mgaPub/issues/44)) | Added 2026-12-09. Nessa snaps a full curb height in one frame — collision is fine, the AnimBP just has no step smoothing or foot placement. Peter: revisit **after Motion Matching works on GMC** and see what is still needed (mesh-offset interp and/or Control Rig foot IK) |
-| **Footstep surfaces: block ground + PIE parity** | Added 2026-12-09 (Peter: "fix it in M3"). In PIE the green block strip is `CityBlockGeo`, whose ground material comes from the land-uses (`LandUse_MGA_GB_Park` → `/WorldBLD/Materials/GreyboxMat10`, Residential/ShopResidential → `GreyboxMat2`) — plugin materials, no physical material → `SurfaceType_Default` (plays Stone). The cook strips `CityBlockGeo`, so the package lands on Mesh Partition ground instead, whose PM comes from the definition `MPD_TestLevel` (`PM_Grass`, set 2026-12-09), not the render material. Fix: MGA-owned land-use material instances carrying PMs (same "MGA materials only" rule as the roads, CL 225–228), and decide whether lot surfaces should be converted into the package like the buildings. Also: PIE rebuilds Mesh Partition collision (~16 × 10 s) on every launch — suspected stale compiled sections, unconfirmed |
+| **Footstep surfaces: block ground + PIE parity** | Added 2026-12-09 (Peter: "fix it in M3"). In PIE the green block strip is `CityBlockGeo`, whose ground material comes from the land-uses (`LandUse_MGA_GB_Park` → `/WorldBLD/Materials/GreyboxMat10`, Residential/ShopResidential → `GreyboxMat2`) — plugin materials, no physical material → `SurfaceType_Default` (plays Stone). The cook strips `CityBlockGeo`, so the package lands on Mesh Partition ground instead, whose PM comes from the definition `MPD_TestLevel` (`PM_Grass`, set 2026-12-09), not the render material. Fix: MGA-owned land-use material instances carrying PMs (same "MGA materials only" rule as the roads, CL 225–228), and decide whether lot surfaces should be converted into the package like the buildings. Also: the slow PIE start was **confirmed 2026-12-09** as stale compiled sections (0 of 1,035 reusable; every `MPD_TestLevel` edit or engine class change stales them all), so PIE spawned 690 placeholder sections per launch. Fixed for now by a full local bake; the lasting fix is the CI bake in the pipeline section below |
 | **The drone, and the widget system it justifies** | M2 ships a plain third-person camera and does not render the drone. The drone lands with the HUD widget budget it exists to motivate — see [CB — Delivery Girl](../creative-briefs/CB-delivery-girl.md) |
 
 ## Carried forward from M1
