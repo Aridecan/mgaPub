@@ -3,6 +3,9 @@
 > **Status: decided 2026-11-27 (production phase).** Covers how supporter builds are released and
 > debugged during production. The **final / gold release** gets its own, separate QA process,
 > written when it's needed.
+>
+> **CoreX milestones (`cxm*`) skip the staged bug bar** (Peter, 2026-12-13). They prove technology, so a
+> CoreX milestone is done when its build is published and its goals are met.
 
 **Related:** [M1 — Framework and CI](M1-framework-and-ci.md) (the CI publishing this builds on);
 build types as players see them in the Discord `#faq`.

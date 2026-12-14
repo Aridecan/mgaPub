@@ -1,0 +1,221 @@
+# CoreX-M3 — Nessa Moves and Speaks
+
+> **Status 2026-12-14: scope agreed with Peter, draft for his review. Not started.**
+> Two goals: the **weekly build pipeline**, all the way to posted download links, and **character
+> animation**, body and face. Items that didn't make it stay in [M3 candidates](M3-candidates.md).
+>
+> This is a living tracking doc: check items off as they land.
+
+## One-line goal
+
+**Every week a build goes from a Perforce submit to a download link with nobody touching it, and in
+that build Nessa moves like a person and speaks one line.**
+
+## The X's this proves
+
+| X | Why it could hurt the project if it's wrong late |
+|---|---|
+| **Unattended delivery** | Weekly builds are promised to supporters from the end of M2. A content-tier leak or stale baked data has to be stopped by the pipeline, not by someone noticing |
+| **Motion Matching on GMC** | All later movement and parkour sits on it. GMC has no Pose Search support of its own |
+| **A warped move on GMC** | Epic's Motion Warping assumes `CharacterMovementComponent`. If one mantle works under GMC, the rest of the parkour set is mostly animation clips |
+| **Voice line to face, on a custom character** | MGA is a dialogue game. Every line depends on this, and it is unproven that Epic's solver can drive a face that isn't a MetaHuman |
+
+---
+
+## Goal 1 — The weekly pipeline
+
+Submit → bake → build → check → upload → post.
+
+### Definition of Done
+
+- [ ] **Nightly terrain bake and submit** on Katana: the Mesh Partition compiled sections, in a
+      numbered changelist, with watchdog restarts ([#45](https://github.com/Aridecan/mgaPub/issues/45)).
+- [ ] **The weekly schedule makes a release.** Cron runs `SCOPE=Release` with `PUBLISH` on. Today it
+      runs `Quick`, which produces nothing installable
+      ([#23](https://github.com/Aridecan/mgaPub/issues/23)). It starts only after that night's bake
+      has finished.
+- [ ] **Version phase set to `cxm3`** in the Jenkinsfile. The first build after the change still uses
+      the old default, so pass `PHASE=cxm3` by hand once.
+- [ ] **Upload to the file host:** the base, Spicy and language archives. Keep the last four weeks and
+      delete older uploads. The releases share stays the master copy.
+- [ ] **SuperSpicy is refused by the upload script itself**, including its language packs. The script
+      stops if one is ever handed to it.
+- [ ] **Release notes are generated** from `manifest.txt` and the release-notes template. Changelist
+      text is included **only** from lines marked `[notes]`, so story spoilers can't leak through a
+      submit description. With no marked lines, the notes say so in one generic line.
+- [ ] **CI posts the link and notes** to Discord `#tester-builds` and `#og-tester-releases`, and
+      writes the Patreon and SubscribeStar text for Peter to paste.
+- [ ] **Failure posts nothing.** If the bake, the audit, the acceptance matrix or the upload fails,
+      supporters see nothing and Peter gets a private alert naming the step.
+
+**Done when:** two weekly builds in a row go from submit to a working link with no hands on them, and
+a fresh sync of the editor shows no stale terrain sections.
+
+### Decisions
+
+| Decision | Why |
+|---|---|
+| **Pixeldrain Pro is the main host, Gofile the backup** (Peter, 2026-12-14) | Flat price. A host that bills per download was ruled out, because a busy week or a leaked link would run up a bill. Never use either host's metered plan |
+| **One link per week**, with the backup host tested but not posted | Fewer uploads, and one place to clean up if a link leaks |
+| **Weekly links go straight to Discord** (Peter, 2026-12-13) | The channels are already limited by role, and the platform posts look like they can't be automated. Sprint and milestone builds stay platform posts |
+| **The host sits behind one script interface** | Changing hosts should be a setting, not a rewrite |
+
+### Needs Peter
+
+- The Pixeldrain account, Pro plan and API key; a Gofile account later, for the backup test.
+- The two Discord webhooks, and somewhere private for the failure alert.
+- All keys go into Jenkins credentials, never into Perforce.
+
+### Check early
+
+- A real 5 GB upload from Katana, then a download by someone with no Pixeldrain account.
+- Pixeldrain reports being blocked in Italy, India, Egypt and the Philippines. Testers there need the
+  Gofile link.
+
+---
+
+## Goal 2 — Character animation
+
+### Body: Definition of Done
+
+- [ ] **Female movement set imported** and retargeted to `FemaleBase_Core_Skeleton`: the Gamma Studio
+      movement and crouch packs ([#35](https://github.com/Aridecan/mgaPub/issues/35)).
+- [ ] **Trajectory adapter**: a small C++ piece that turns GMC velocity and input history into the
+      predicted path Motion Matching needs.
+- [ ] **Walk, run and crouch run on Motion Matching**, with a pose database per stance. Crouch
+      includes the GMC side: input, lower capsule, speed, and a check for headroom before standing.
+- [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
+      [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
+      warped to land on the edge.
+- [ ] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
+- [ ] **No snap at curbs** ([#44](https://github.com/Aridecan/mgaPub/issues/44)): her body eases to
+      the new height over a fraction of a second. **Smoothing only.** Placing each foot is later work.
+
+### Face: Definition of Done
+
+- [ ] **Gate test, first week.** Solve one recorded line with Epic's tool and play it on the old
+      `newbase53` body, which already has the ARKit 52 shapes. It answers one question: can the
+      solver's output drive our characters?
+- [ ] **Tool chosen** from that result and written down. If Epic's output doesn't fit, test NVIDIA
+      Audio2Face before authoring anything.
+- [ ] **Face shapes authored on FemaleBase**, including the teeth and tongue, which are loose parts
+      inside the face mesh. The Core/Spicy export rules apply unchanged.
+- [ ] **Nessa speaks one line in game**, with voice and face started from one place so they can't
+      drift apart.
+- [ ] **Line-to-animation pairing decided** and recorded: how a `UDialogueWave` and its face animation
+      are kept together once there are hundreds of them.
+- [ ] **She blinks**, talking or not.
+
+**Goal 2 is done when**, in a packaged build:
+
+1. Nessa's stride follows her speed without her feet sliding.
+2. She goes in and out of a crouch cleanly.
+3. She climbs one ledge in the parkour test level.
+4. She speaks one line with her mouth in sync.
+
+---
+
+## Side task — Colour palette review
+
+Added 2026-12-14 (Peter). Small, and best done early, while few materials depend on the palette. The
+palette is defined in [Art Direction](../gdd/art-direction.md#colour-palette).
+
+**What's lacking.** The 64 base colours (slots 1–64) step around the hue wheel at nearly one strength:
+saturation 61–79 % and brightness 71–89 %. So there are:
+
+- **No darks:** navy, maroon, forest green, dark brown.
+- **No pastels:** pale blue, mint, lavender, cream.
+- **No muted colours:** khaki, dusty rose, slate.
+- **No true primaries and no real yellow** (Peter, 2026-12-07). The base set jumps from gold (slot 9)
+  to olive-yellow (slots 10–13).
+- **Too many near-identical greens:** 18 slots (14–31).
+
+The nine free slots (100–103, 108–112) are not enough to fix this on their own; 100–103 are also
+earmarked for blush, and pinker areola tones are wanted too.
+
+**Definition of Done**
+
+- [ ] List every material instance, data asset and UI token that uses slots 1–64. Nessa's eyes (62)
+      are one.
+- [ ] Agree the new base set with Peter. **Replace colours inside their slots and don't renumber**, so
+      nothing in use changes unless it's on the list and checked.
+- [ ] Update `Pallette.psd`, the exported PNG, `T_Pallette`, and the tables and image in Art Direction.
+- [ ] Check Nessa and the road materials in game afterwards.
+
+Signature colours (65–70) and the flesh, grey and mouth ranges stay as they are.
+
+---
+
+## Rides along
+
+Small items to take if they're in the way or come free. None of them holds up the milestone.
+
+- **Dark eyes** ([#36](https://github.com/Aridecan/mgaPub/issues/36)): worth fixing once the camera is
+  on her face.
+- **Footsteps on block ground**, which play the default stone sound today.
+- **Stretch: prefab facades on one block** ([#46](https://github.com/Aridecan/mgaPub/issues/46)).
+
+## Explicit non-goals (out of M3)
+
+**Movement, later:**
+
+- **Stair climbing** where each foot lands and stays on its own step (Peter, 2026-12-14).
+- **Feet that follow the contour of the ground**, on slopes and uneven surfaces (Peter, 2026-12-14).
+  Both are foot placement and belong together as one piece of work, built on Motion Matching.
+- Vaults, rolls, ledge hangs, high mantles, wall-kicks, prone and belly crawl.
+- Sprint, and a running jump that rises higher than a standing one.
+
+**Face, later:** emotions, winks, eyes that follow things, detailed tongue movement, lip-sync for
+community voice packs.
+
+**Characters, later:** clothing and its pipeline, hair simulation, corrective bones, jiggle, the
+animation override for SuperSpicy.
+
+**Everything else:** the drone and widgets, the almanac and day/night cycle, the input-layer toggle
+([#27](https://github.com/Aridecan/mgaPub/issues/27)), a shared Zen cache on the NAS, the SuperSpicy
+download channel, automated sprint and milestone posts.
+
+---
+
+## Workstreams
+
+| # | Workstream | Owner | Depends on |
+|---|---|---|---|
+| **1** | CI: nightly bake, weekly release trigger | Claude drives | — |
+| **2** | CI: upload, notes, Discord posts, alerts | Claude drives, Peter creates accounts and keys | 1 for the unattended run; can be built beside it |
+| **3** | Face gate test and tool choice | Split | — |
+| **4** | Movement clips: import and retarget | Peter drives | — |
+| **5** | Trajectory adapter and Motion Matching on GMC | Split: Claude writes the C++, Peter the editor work | 4 |
+| **6** | Mantle, landing and curb fixes | Split | 5 |
+| **7** | Face shapes on FemaleBase | Peter drives | 3 |
+| **8** | One spoken line in game, pairing rule, blink | Split | 7 |
+| **9** | Colour palette review | Peter picks the colours, Claude does the usage list and tables | — |
+
+### Sequencing
+
+1. **Workstreams 1 and 3 start first.** Weekly builds are already owed, and the face test decides how
+   big workstream 7 is.
+2. **Body before face.** Workstreams 4 to 6 don't wait for the face result.
+3. **Each weekly build carries whatever has landed**, so testers see movement improve week by week.
+
+### Risks
+
+| Risk | What we do |
+|---|---|
+| **Neither face tool fits our characters** | M3 closes the face with a written answer on what it needs, and the building moves to M4. The body and the pipeline don't wait for it |
+| **Motion Warping won't work under GMC** | Feed the warp target into GMC's root-motion velocity hook. If that fails too, write a custom warp for the one mantle |
+| **The bake doesn't finish before the weekly build** | The build waits for it or fails with an alert. It never cooks stale terrain quietly |
+| **The host removes a file or an account** | Switch the script to the backup host. The releases share still has every archive |
+| **Katana's failing disk** | The workspace is already on the SSD. Nothing new goes on the old drive |
+
+## Milestone close
+
+CoreX milestones prove technology, so M3 **doesn't get the staged bug pass** in
+[Release Process](release-process.md); that starts with production milestones. M3 closes when both
+goals' "done when" lists are met in a published build.
+
+## Related
+
+- [CoreX-M2 — Delivery Girl: First Run](M2-delivery-girl-first-run.md) · [M3 candidates](M3-candidates.md)
+- [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md) · [TB — Character Skeleton](../technical-briefs/TB-character-skeleton.md) · [CB — Traversal](../creative-briefs/CB-traversal.md)
+- [Character Pipeline](../gdd/character-pipeline.md) · [Content Architecture & DLC](../gdd/content-and-dlc.md)

@@ -1,9 +1,12 @@
 # CoreX-M3 — Candidates
 
-> **Status: a candidates list, not a committed milestone.** Nothing here is scoped, ordered or
-> promised. It exists because M3 items have been accumulating across
+> **M3 was scoped on 2026-12-14: see [CoreX-M3 — Nessa Moves and Speaks](M3-nessa-moves-and-speaks.md).**
+> It takes the delivery pipeline, the first steps of Motion Matching and traversal, and the facial
+> animation pipeline from this list. Everything else here is still a candidate for later.
+>
+> **Status: a candidates list, not a committed milestone.** It exists because M3 items have been accumulating across
 > [M1](M1-framework-and-ci.md), [M2](M2-delivery-girl-first-run.md), the GDD and the creative briefs,
-> and were becoming hard to see as a set. Scope gets decided when M2 closes.
+> and were becoming hard to see as a set.
 
 **What CoreX is for.** CoreX proves out the **risky technology that could kill the development
 cycle** — de-risked before content is built on it. That is the filter for what belongs here. A thing
@@ -154,6 +157,11 @@ ship from Reallusion ActorCore (check its game-distribution licence), Cascadeur 
 **Suggested order:** (1) Motion Matching for stand/crouch/crawl on GMC + the trajectory adapter —
 cheap, most visible; (2) one warped montage (mantle) through GMC root motion — proves the hard part;
 (3) the rest of the parkour set.
+
+**Added 2026-12-14 (Peter), for after M3: foot placement.** Stair climbing where each foot lands and
+stays on its own step, and feet that follow the contour of the ground. One piece of work, built on
+Motion Matching (Control Rig foot IK). M3's curb fix ([#44](https://github.com/Aridecan/mgaPub/issues/44))
+only smooths her body height and doesn't place feet.
 
 ## X — The end-to-end delivery pipeline: submit → build → publish → distribute
 
