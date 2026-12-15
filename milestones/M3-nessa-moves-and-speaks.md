@@ -1,6 +1,8 @@
 # CoreX-M3 — Nessa Moves and Speaks
 
-> **Status 2026-12-14: scope agreed with Peter, draft for his review. Not started.**
+> **Status 2026-12-14: scope agreed with Peter. In progress:** the nightly bake runs on Katana
+> (submitting from 12-16), and the face tool is chosen (Epic's solver plus our own remap to
+> ARKit, baked; working on `newbase53`).
 > Two goals: the **weekly build pipeline**, all the way to posted download links, and **character
 > animation**, body and face. Items that didn't make it stay in [M3 candidates](M3-candidates.md).
 >
@@ -93,13 +95,19 @@ a fresh sync of the editor shows no stale terrain sections.
 
 ### Face: Definition of Done
 
-- [ ] **Gate test, first week.** Solve one recorded line with Epic's tool and play it on the old
+- [x] **Gate test, first week.** Solve one recorded line with Epic's tool and play it on the old
       `newbase53` body, which already has the ARKit 52 shapes. It answers one question: can the
-      solver's output drive our characters?
-- [ ] **Tool chosen** from that result and written down. If Epic's output doesn't fit, test NVIDIA
-      Audio2Face before authoring anything.
+      solver's output drive our characters? **2026-12-14: no, not directly.** Epic's output drives
+      its own MetaHuman face rig (`CTRL_expressions_*` curves), not ARKit 52. See
+      [TB - Face Audio Solver](../technical-briefs/TB-face-audio-solver.md).
+- [x] **Tool chosen** from that result and written down. If Epic's output doesn't fit, test NVIDIA
+      Audio2Face before authoring anything. **2026-12-14: Epic's solver plus our own remap to ARKit
+      52, baked in the editor** (Peter chose to try the remap before Audio2Face). It works on
+      `newbase53`; tuning waits for the FemaleBase head. Audio2Face wasn't needed.
 - [ ] **Face shapes authored on FemaleBase**, including the teeth and tongue, which are loose parts
-      inside the face mesh. The Core/Spicy export rules apply unchanged.
+      inside the face mesh. **`jawOpen` must move the lower teeth and tongue**; on `newbase53` they
+      follow a jaw bone and stayed put. Then retune the remap on this head. The Core/Spicy export
+      rules apply unchanged.
 - [ ] **Nessa speaks one line in game**, with voice and face started from one place so they can't
       drift apart.
 - [ ] **Line-to-animation pairing decided** and recorded: how a `UDialogueWave` and its face animation
@@ -217,5 +225,5 @@ goals' "done when" lists are met in a published build.
 ## Related
 
 - [CoreX-M2 — Delivery Girl: First Run](M2-delivery-girl-first-run.md) · [M3 candidates](M3-candidates.md)
-- [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md) · [TB — Character Skeleton](../technical-briefs/TB-character-skeleton.md) · [CB — Traversal](../creative-briefs/CB-traversal.md)
+- [TB — Face Audio Solver](../technical-briefs/TB-face-audio-solver.md) · [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md) · [TB — Character Skeleton](../technical-briefs/TB-character-skeleton.md) · [CB — Traversal](../creative-briefs/CB-traversal.md)
 - [Character Pipeline](../gdd/character-pipeline.md) · [Content Architecture & DLC](../gdd/content-and-dlc.md)
