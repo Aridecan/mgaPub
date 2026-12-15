@@ -36,13 +36,16 @@ Submit → bake → build → check → upload → post.
       runs `Quick`, which produces nothing installable
       ([#23](https://github.com/Aridecan/mgaPub/issues/23)). It starts only after that night's bake
       has finished.
-- [ ] **Version phase set to `cxm3`** in the Jenkinsfile. The first build after the change still uses
+- [x] **Version phase set to `cxm3`** in the Jenkinsfile. The first build after the change still uses
       the old default, so pass `PHASE=cxm3` by hand once.
-- [ ] **Upload to the file host:** the base, Spicy and language archives. Keep the last four weeks and
+- [x] **Upload to the file host:** the base, Spicy and language archives. Keep the last four weeks and
       delete older uploads. The releases share stays the master copy.
-- [ ] **SuperSpicy is refused by the upload script itself**, including its language packs. The script
+- [x] **SuperSpicy is refused by the upload script itself**, including its language packs. The script
       stops if one is ever handed to it.
-- [ ] **Release notes are generated** from `manifest.txt` and the release-notes template. Changelist
+- [ ] **SuperSpicy gets its own weekly list**, posted only to the free `#superspicy-builds-weekly`
+      channel (SuperSpicy role) and tagged with the build it needs. Never linked or mentioned from the
+      paid channels or the Patreon and SubscribeStar text (Peter, 2026-12-15).
+- [x] **Release notes are generated** from `manifest.txt` and the release-notes template. Changelist
       text is included **only** from lines marked `[notes]`, so story spoilers can't leak through a
       submit description. With no marked lines, the notes say so in one generic line.
 - [ ] **CI posts the link and notes** to Discord `#tester-builds` and `#og-tester-releases`, and
@@ -65,7 +68,8 @@ a fresh sync of the editor shows no stale terrain sections.
 ### Needs Peter
 
 - The Pixeldrain account, Pro plan and API key; a Gofile account later, for the backup test.
-- The two Discord webhooks, and somewhere private for the failure alert.
+- The two Discord webhooks, and somewhere private for the failure alert. Done 2026-12-15: `#ci-alerts`.
+- `#superspicy-builds-weekly` with its webhook, in Jenkins as `discord-webhook-superspicy-builds-weekly`.
 - All keys go into Jenkins credentials, never into Perforce.
 
 ### Check early
