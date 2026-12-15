@@ -84,15 +84,19 @@ a fresh sync of the editor shows no stale terrain sections.
 
 ### Body: Definition of Done
 
-- [ ] **Female movement set imported** and retargeted to `FemaleBase_Core_Skeleton`: the Gamma Studio
-      movement and crouch packs ([#35](https://github.com/Aridecan/mgaPub/issues/35)).
+- [x] **Female movement set imported** and retargeted to `FemaleBase_Core_Skeleton`: the Gamma Studio
+      movement and crouch packs ([#35](https://github.com/Aridecan/mgaPub/issues/35)). **2026-12-15:**
+      155 stand + 61 crouch clips, root motion enabled; the blend space uses the Gamma idle, walk and
+      run, with no foot sliding. The pack has no sprint and no jump; the jump is still Manny's.
 - [ ] **Trajectory adapter**: a small C++ piece that turns GMC velocity and input history into the
       predicted path Motion Matching needs.
 - [ ] **Walk, run and crouch run on Motion Matching**, with a pose database per stance. Crouch
       includes the GMC side: input, lower capsule, speed, and a check for headroom before standing.
 - [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
       [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
-      warped to land on the edge.
+      warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
+      (2026-12-15, so the Gamma clips stay on the capsule), which also drops montage root motion in
+      the AnimBP. Find out how GMC reads a montage's root motion before building the mantle.
 - [ ] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
 - [ ] **No snap at curbs** ([#44](https://github.com/Aridecan/mgaPub/issues/44)): her body eases to
       the new height over a fraction of a second. **Smoothing only.** Placing each foot is later work.
