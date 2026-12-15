@@ -87,6 +87,14 @@ Auto-Rig Pro face rig, and its `jawOpen` shape only moves the chin and lips. For
 scope already says the face shapes include the teeth and tongue. So **`jawOpen` must carry the lower
 teeth and tongue**, and the face stays driven purely by morph targets.
 
+**Where the baked animations live** (Peter, 2026-12-14). Each line's face animation sits next to its
+voice file, in the same culture folder (`/Game/L10N/<culture>/...`, same name as the line), so it
+ships in that language's voice pak. Unreal's localized-asset lookup then picks the face animation the
+same way it picks the audio, which is also the pairing rule between lines and animations.
+Community voice packs make their own with the published mapping file and bake script; they need the
+editor, the MetaHuman plugin and our face skeleton. Size: roughly a tenth of the compressed audio
+(about 1-2 KB per second after curve and pak compression, an estimate to check on the first real bake).
+
 **Known limits:**
 
 - The solver is editor-only, so lines are baked ahead of time and community voice packs get no
