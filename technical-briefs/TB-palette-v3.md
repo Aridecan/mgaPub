@@ -1,6 +1,6 @@
 # TB — Palette v3 (16 × 9, 144 slots)
 
-**Status:** design agreed with Peter 2026-12-15 (M3). Not yet built: `Pallette.psd`, the PNG export, `MF_SelectColorFromPalette` and every palette-indexed material instance still use v2 (16 × 7, 112 slots).
+**Status:** design agreed with Peter 2026-12-15 (M3). **Built 2026-12-15:** `Pallette.psd` (via `mga/tools/photoshop/build_palette_v3.jsx`), the PNG, `T_Pallette` (1600 × 900) and `MF_SelectColorFromPalette` (grid read from Texture Size / 100). **Not done:** remapping the material instances and `DA_Nessa` (table below). Until then they show the wrong colours.
 
 Supersedes the v2 layout in [Art Direction — Colour Palette](../gdd/art-direction.md#colour-palette). The palette intent and discipline rules there are unchanged: **bright and cheerful, as a counterweight to the dystopian setting**, and no material uses colour from outside the palette.
 
@@ -144,7 +144,11 @@ Every asset that references `MF_SelectColorFromPalette`, read through the Unreal
 | `MI_HairLong001` | C1 / C2 zone 1 | 9 / 14 | pick: nearest 36 / 38 |
 | `MI_MeshLandscape` | GrassColor / DirtColor | 17 / 4 | pick: 38 (ΔE 16) or tune / pick: 34 or 73 brick |
 | `DA_Nessa` (applied at runtime) | skin / IrisIndex / hair C1 | 71 / 62 / 80 | 113 / pick: 48 or 32 (ΔE 20–23) / 98 |
-| Spicy MIs (`MI_FemaleBase_Body_Spicy` and others) | not read: the Spicy plugin content wasn't mounted | — | check when Spicy is active (zone 6 C1 = skin, C2 = areola 97–99 → 138–140) |
+| `MI_FemaleBase_Body_Spicy` (Spicy plugin) | C1 zones 1–5 (as Core Body) | 73, 74, 71, 74, 71 | 115, 116, 113, 116, 113 |
+| | C1 zone 6 (Explicit, skin) | 73 | 115 |
+| | C2 zone 6 (Explicit colour) | 96 | 137 (inner-lip pink, a mouth entry, not the areola set), or an areola entry 138–140 or the pinker set 141–144 |
+
+Checked with the DLCs loaded: nothing in SuperSpicy or the LocText packs references the palette. `T_Pallette` is imported from `D:/Aridecan/export/Pallette.png` at 1600 × 900, Nearest, UI group, Never Stream, no mips, sRGB, uncompressed.
 
 Unused zones carry the default index 1. Remap them to 1 or leave them; nothing renders them.
 
