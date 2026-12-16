@@ -28,19 +28,19 @@ only the token→palette binding the engine doesn't provide.
 
 ## Colour — palette-bound (LOCKED CONSTRAINT)
 
-**Every UI colour is a named token that resolves to a specific entry in the fixed 112-slot palette**
+**Every UI colour is a named token that resolves to a specific entry in the fixed 144-slot palette**
 ([Art Direction → Colour Palette](../gdd/art-direction.md), `palette.png`). **No UI colour is ever a
 raw hex value or a colour outside the palette** — this is the existing palette discipline ("Characters,
 environments, and UI all speak the same colour language"; a new colour requires a palette discussion,
 not a local override).
 
-- **Palette source rows** (from Art Direction): Base chromatic (64), Signature (6), Flesh (8),
-  **Greyscale (8 — explicitly designated "shadows, metals, neutral elements, UI")**, Blush (12).
-  Expect UI **surfaces/text to map to Greyscale**, with **accents** from Base chromatic. **⚠ Signature
-  colours are character/faction-reserved** — UI must not co-opt them except for deliberately
-  character-themed surfaces.
+- **Palette source rows** (from Art Direction, palette v3): Base chromatic (rows 1–4: light, pure,
+  mid-dark, deep), Muted / earth (65–80), **Greyscale (97–105, explicitly designated "shadows, metals,
+  neutral elements, UI")**, Signature (106–111), Flesh, Blush, Mouth. Expect UI **surfaces/text to map
+  to Greyscale**, with **accents** from Base chromatic. **⚠ Signature colours are character/faction-reserved**:
+  UI must not co-opt them except for deliberately character-themed surfaces.
 - **⚠ DECIDE — palette addressing convention:** how a token cites a palette entry (grid `(row,col)` on
-  the 16×7 grid? a named index? a palette-derived colour asset per entry?). Pick one; every table below
+  the 16×9 grid? a named index? a palette-derived colour asset per entry?). Pick one; every table below
   uses it. A **palette-derived colour asset** per entry is preferred so a palette edit propagates to all
   UI automatically (see CommonUI Implementation).
 
@@ -157,7 +157,7 @@ colour hand-patch (white `itemStyle.textColor`) is replaced by the styled ComboB
 
 ## Related
 
-- [Art Direction](../gdd/art-direction.md) — **the fixed 112-slot palette (colour source)**, cel shader
+- [Art Direction](../gdd/art-direction.md) — **the fixed 144-slot palette (colour source)**, cel shader
 - [TB — Settings Menu](TB-settings-menu.md) · [TB — Language Settings](TB-language-settings.md) — first consumers
 - [Boot Manager](../gdd/boot-manager.md) — reuse-UE rule; [TB — Boot Loader](TB-boot-loader.md) — CommonUI stack
 - Content-tier / Streamer-Mode standard — Base = stream-safe (visual too)

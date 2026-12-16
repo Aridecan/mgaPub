@@ -2,7 +2,7 @@
 
 ## Overview
 
-This brief locks down the master material set, the features each master exposes, and the naming pattern for material instances built on them. It is the implementation map for the system described in [Art Direction](../gdd/art-direction.md) — the cel shader, the 112-slot palette, the double-index Color 1 / Color 2 model, and the four-texture (Primary / SARE / MOHW / Definition) stack.
+This brief locks down the master material set, the features each master exposes, and the naming pattern for material instances built on them. It is the implementation map for the system described in [Art Direction](../gdd/art-direction.md) — the cel shader, the 144-slot palette, the double-index Color 1 / Color 2 model, and the four-texture (Primary / SARE / MOHW / Definition) stack.
 
 Once this brief is followed for every authored asset, recolouring, costume variants, faction palettes, weather states, and DLC overrides are all material-instance edits. Masters are added only when a new shading model or pipeline feature is required.
 
@@ -48,7 +48,7 @@ Vertical kerbs and the median curb-face still want cel banding — those use `MI
 
 ### Ground palette discipline
 
-`M_Master_Ground` instances may draw from the **full 112-slot palette**, not a constrained environment subset. The discipline is editorial — environment artists should stay within the natural greys/browns/asphalt range — but the master does not enforce a subset.
+`M_Master_Ground` instances may draw from the **full 144-slot palette**, not a constrained environment subset. The discipline is editorial — environment artists should stay within the natural greys/browns/asphalt range — but the master does not enforce a subset.
 
 **Why the master allows the full palette:** debug visualisation. Bright unnatural colours on otherwise-realistic ground meshes are a useful tool for marking a mesh's bounds during development (the river dams currently render bright red for exactly this purpose). Locking the master to a subset would force a per-asset master swap to enable debug colours, which defeats the purpose.
 
@@ -58,7 +58,7 @@ Vertical kerbs and the median curb-face still want cel banding — those use `MI
 
 Each cel master splits into a **front-end** (base-colour selection) and a **back-end** (shading). As of **UE 5.8** the back-end is native Substrate nodes, replacing the hand-built cel network described in [Art Direction](../gdd/art-direction.md#cel-shader--2-tone-banded-lighting).
 
-- **Front-end (unchanged):** `MF_UVsToParameters` + `MF_SelectColorFromPalette` + the 112-slot palette resolve the Primary zone selectors into base colour and unpack the SARE / MOHW / Definition params.
+- **Front-end (unchanged):** `MF_UVsToParameters` + `MF_SelectColorFromPalette` + the 144-slot palette resolve the Primary zone selectors into base colour and unpack the SARE / MOHW / Definition params.
 - **Back-end:** the **Substrate Toon BSDF** node, with cel banding (and likely specular + rim) configured by a bound **Toon Profile asset**. Replaces the separate diffuse-band / specular / rim passes.
 - **Emission boost (SARE.A):** straight into the Toon BSDF's own **EmissiveColor** pin. The planned Unlit BSDF + Substrate Add is not needed. *(Built 2026-11-20.)*
 - **Output:** the Toon BSDF → the material output's **Front Material**.
@@ -128,7 +128,7 @@ This is done in HSV, changing only V, exactly as Blender does it. The `RGBToHSV`
 |---|---|---|---|
 | Global | Center | (−0.5, −0.5) | Center |
 | | DefaultScale | (1.29, 1.15) | DefaultScaling |
-| Palette | ScleraIndex / LineIndex / PupilIndex / IrisIndex / FlareIndex | 79 / 87 / 87 / 6 / 79 | White / Black / Black / Base Color (exact match to entry 6) / White |
+| Palette | ScleraIndex / LineIndex / PupilIndex / IrisIndex / FlareIndex | 97 / 105 / 105 / 35 / 97 | White / Black / Black / Base Color (v2 entry 6; nearest v3 is 35, mid-dark orange) / White. Palette v3 indices (2026-12-15) |
 | Outer ring | Offset, Size, Radius | (0, 0), (1, 1), 0.11 | OR*, Outer Ring Radius 1.1 |
 | Iris | Offset, Size, Radius | (0, 0), (1, 1), 0.106 | IrisOffset, IrisSize, IrisRadius 1.06 |
 | Iris shade | IrisColorOffset | (0.02, 0.09) | (0.2, 0.9) |
