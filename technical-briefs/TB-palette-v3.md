@@ -118,6 +118,38 @@ The cheek-blush set drops from the four slots earmarked in v2 to two. Blush stre
 4. **Blender:** any material still reading the v2 PNG by index gets the same remap.
 5. **Docs:** update the art-direction palette table and image, and the TB-materials "112-slot" references and eye defaults.
 
+## Remap inventory (read from the editor 2026-12-15)
+
+Every asset that references `MF_SelectColorFromPalette`, read through the Unreal MCP. "Pick" means an old 1–64 colour with no exact v3 match. The suggestion is the nearest v3 entry by CIELAB distance (ΔE); choose by eye.
+
+| Asset | Parameter (zone) | v2 | v3 |
+|-------|------------------|----|----|
+| `MI_Road`, `MI_Road_Intersection`, `MI_Curb` | Color 1 Index 1 | 85 | 103 |
+| `MI_Road_Greybox` | Color 1 Index 1 | 84 | 102 |
+| `MI_Road_Abuttment`, `MI_Sidewalk`, `MI_Sidewalk_Corner`, `MI_Sidewalk_Curb_Cut` | Color 1 Index 1 | 83 | 101 |
+| `MI_RoadLine_White`, `MI_RoadLine_WhiteBroken` | LineColorIndex | 79 | 97 |
+| `MI_RoadLine_Yellow` | LineColorIndex | 9 | pick: 20 pure amber (road paint), nearest 36 |
+| `MI_FemaleBase_Eye` | Sclera / Flare | 79 | 97 |
+| | Line / Pupil | 87 | 105 |
+| | Iris (template default) | 6 | pick: nearest 35 (ΔE 12) |
+| `MI_FemaleBase_EyeShadow` | C1 zone 17 | 83 | 101 |
+| `MI_FemaleBase_Body` | C1 zones 1, 2, 3, 4, 5 | 73, 74, 71, 74, 71 | 115, 116, 113, 116, 113 |
+| `MI_FemaleBase_Face` | C1 zones 1, 6, 7, 8, 17 (skin) | 73 | 115 |
+| | C1 zone 2 (tongue) | 89 | 130 |
+| | C1 zones 3, 4, 15 (teeth, eye back) | 79 | 97 |
+| | C1 zones 9, 11, 12, 14 (lines, lashes) | 87 | 105 |
+| | C1 zones 10, 13, 16 (brow, upper lash, skull cap) | 9 | pick: nearest 36 (ΔE 13) |
+| | C1 zone 5 (mouth box) | 1 | check: it may just be the unset default |
+| | C2 zone 1 (blush) | 89 | 130 as is, or the new **127 blush pink** |
+| `MI_HairLong001` | C1 / C2 zone 1 | 9 / 14 | pick: nearest 36 / 38 |
+| `MI_MeshLandscape` | GrassColor / DirtColor | 17 / 4 | 38 (ΔE 8) / pick: 34 or 73 brick |
+| `DA_Nessa` (applied at runtime) | skin / IrisIndex / hair C1 | 71 / 62 / 80 | 113 / pick: 48 or 32 (ΔE 22–23) / 98 |
+| Spicy MIs (`MI_FemaleBase_Body_Spicy` and others) | not read: the Spicy plugin content wasn't mounted | — | check when Spicy is active (zone 6 C1 = skin, C2 = areola 97–99 → 138–140) |
+
+Unused zones carry the default index 1. Remap them to 1 or leave them; nothing renders them.
+
+**Observation:** most of the v2 colours in use land between v3's pure row (value 1.0) and mid-dark row (value 0.72). Their nearest matches are about ΔE 12 away, which is a visible difference. That suggests the everyday clothing and hair band sits around value 0.85. When tuning, consider raising the mid-dark row toward 0.80–0.85 before picking replacements.
+
 ## Open items
 
 - **Blank-slot colour:** decide what row 6 and the reserved slots render as. A colour that is clearly not in the palette makes an accidental use obvious on screen.
