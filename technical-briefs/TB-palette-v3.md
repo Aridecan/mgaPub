@@ -1,6 +1,6 @@
 # TB — Palette v3 (16 × 9, 144 slots)
 
-**Status:** design agreed with Peter 2026-12-15 (M3). **Built 2026-12-15:** `Pallette.psd` (via `mga/tools/photoshop/build_palette_v3.jsx`), the PNG, `T_Pallette` (1600 × 900) and `MF_SelectColorFromPalette` (grid read from Texture Size / 100). **Remapped 2026-12-15** through the MCP, using the fixed map and these picks: iris 6 → 35; face brow, upper lash and skull cap 9 → 36; hair 9 / 14 → 36 / 38; road yellow 9 → 20; grass 17 → 38; dirt 4 → 34; Spicy Explicit C2 stays 137. `DA_Nessa` was set by Peter. **Master default values updated by Peter (verified 2026-12-15):** `M_Master_Eye` Sclera / Flare 79 → 97, Line / Pupil 87 → 105, Iris 6 → 35; `M_MasterRoadLine` LineColorIndex 79 → 97; `M_MeshLandscape` GrassColor 17 → 38, DirtColor 4 → 34. The character, translucent, hair and ground masters default every index to 1, which works as an "unset" value and needs no change. Docs (art-direction, TB-materials, TB-ui-style-guide) updated 2026-12-15.
+**Status:** design agreed with Peter 2026-12-15 (M3). **Built 2026-12-15:** `Pallette_v3.psd` (a new P4 file; v2 stays as `Pallette.psd`) (via `mga/tools/photoshop/build_palette_v3.jsx`), the PNG, `T_Pallette` (1600 × 900) and `MF_SelectColorFromPalette` (grid read from Texture Size / 100). **Remapped 2026-12-15** through the MCP, using the fixed map and these picks: iris 6 → 35; face brow, upper lash and skull cap 9 → 36; hair 9 / 14 → 36 / 38; road yellow 9 → 20; grass 17 → 38; dirt 4 → 34; Spicy Explicit C2 stays 137. `DA_Nessa` was set by Peter. **Master default values updated by Peter (verified 2026-12-15):** `M_Master_Eye` Sclera / Flare 79 → 97, Line / Pupil 87 → 105, Iris 6 → 35; `M_MasterRoadLine` LineColorIndex 79 → 97; `M_MeshLandscape` GrassColor 17 → 38, DirtColor 4 → 34. The character, translucent, hair and ground masters default every index to 1, which works as an "unset" value and needs no change. Docs (art-direction, TB-materials, TB-ui-style-guide) updated 2026-12-15.
 
 Supersedes the v2 layout in [Art Direction — Colour Palette](../gdd/art-direction.md#colour-palette). The palette intent and discipline rules there are unchanged: **bright and cheerful, as a counterweight to the dystopian setting**, and no material uses colour from outside the palette.
 
@@ -44,7 +44,7 @@ The values are generated in HSV:
 | Mid-dark | 0.80 | 0.80 | Raised from 0.72 (Peter 2026-12-15): the v2 colours in use sit about here, so the matches are closer. |
 | Deep | 0.85 | 0.45 | Jewel-toned darks, not muddy ones. Browns come from the vermilion, orange and amber columns. |
 
-These are **generated starting values**, to be tuned by eye in `Pallette.psd` as v2's flesh row was.
+These are **generated starting values**, to be tuned by eye in `Pallette_v3.psd` as v2's flesh row was.
 
 | Col | Hue | Light (1+) | Pure (17+) | Mid-dark (33+) | Deep (49+) |
 |-----|-----|-----------|-----------|---------------|-----------|
@@ -107,7 +107,7 @@ The cheek-blush set drops from the four slots earmarked in v2 to two. Blush stre
 
 ## Implementation checklist
 
-1. **`Pallette.psd`:** the canvas grows to 16 × 9 swatches. Rebuild rows 1–5 from the tables above, move the v2 named shape layers to their new indices, and add 125–128. Export over `Meghan/textures/Pallette.png`, then reimport `T_Pallette`.
+1. **`Pallette_v3.psd`** (new file beside v2's `Pallette.psd`): the canvas grows to 16 × 9 swatches. Rebuild rows 1–5 from the tables above, move the v2 named shape layers to their new indices, and add 125–128. Export over `Meghan/textures/Pallette.png`, then reimport `T_Pallette`.
 2. **`MF_SelectColorFromPalette`:** change the grid constants 16 × 7 → 16 × 9 and the index clamp 112 → 144. Optionally read the grid size with a **TextureProperty (Texture Size)** node divided by a fixed swatch size, so the function never needs editing again.
 3. **Re-index every palette-indexed material instance** using the map above. Known users:
    - `M_Master_Eye` defaults and `MI_FemaleBase_Eye`: sclera / flare 79 → 97, line / pupil 87 → 105. The master's default iris is 6 (`de8c43`), and **Nessa's eyes use 62** (mgaPub#54). Neither has an exact v3 match, so pick each by eye.

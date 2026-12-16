@@ -160,13 +160,13 @@ earmarked for blush, and pinker areola tones are wanted too.
 **Definition of Done**
 
 - [x] Agree the new base set with Peter (2026-12-15).
-- [ ] List every material instance, data asset and UI token that uses palette indices. Nessa's eyes (62)
+- [x] List every material instance, data asset and UI token that uses palette indices. Nessa's eyes (62)
       are one.
-- [ ] Rebuild `Pallette.psd` at 16 × 9, export the PNG, reimport `T_Pallette`. Change
+- [x] Rebuild the palette at 16 × 9 (`Pallette_v3.psd`), export the PNG, reimport `T_Pallette`. Change
       `MF_SelectColorFromPalette` to 16 × 9 and clamp at 144.
-- [ ] Remap every user with the spec's old → new table. Update the tables and image in Art Direction and
+- [x] Remap every user with the spec's old → new table. Update the tables and image in Art Direction and
       the TB-materials references.
-- [ ] Check Nessa and the road materials in game afterwards.
+- [x] Check Nessa and the road materials in game afterwards (2026-12-15).
 
 ---
 
