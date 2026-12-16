@@ -41,29 +41,29 @@ The values are generated in HSV:
 |-----|-----------|-------|------|
 | Light | 0.30 | 1.00 | |
 | Pure | 0.88 | 1.00 | Anime-style pull-back from 100 % (Peter 2026-12-15). Cobalt, blue, indigo and purple (210°–290°) use **0.76** so they don't read darker than the warm side. |
-| Mid-dark | 0.80 | 0.72 | |
+| Mid-dark | 0.80 | 0.80 | Raised from 0.72 (Peter 2026-12-15): the v2 colours in use sit about here, so the matches are closer. |
 | Deep | 0.85 | 0.45 | Jewel-toned darks, not muddy ones. Browns come from the vermilion, orange and amber columns. |
 
 These are **generated starting values**, to be tuned by eye in `Pallette.psd` as v2's flesh row was.
 
 | Col | Hue | Light (1+) | Pure (17+) | Mid-dark (33+) | Deep (49+) |
 |-----|-----|-----------|-----------|---------------|-----------|
-| Red | 0° | 1 `ffb2b2` | 17 `ff1f1f` | 33 `b82525` | 49 `731111` |
-| Vermilion | 20° | 2 `ffccb2` | 18 `ff691f` | 34 `b85625` | 50 `733211` |
-| Orange | 35° | 3 `ffdfb2` | 19 `ffa21f` | 35 `b87a25` | 51 `734a11` |
-| Amber | 48° | 4 `fff0b2` | 20 `ffd21f` | 36 `b89a25` | 52 `735f11` |
-| Yellow | 60° | 5 `ffffb2` | 21 `ffff1f` | 37 `b8b825` | 53 `737311` |
-| Lime | 85° | 6 `dfffb2` | 22 `a2ff1f` | 38 `7ab825` | 54 `4a7311` |
-| Green | 120° | 7 `b2ffb2` | 23 `1fff1f` | 39 `25b825` | 55 `117311` |
-| Emerald | 150° | 8 `b2ffd9` | 24 `1fff8f` | 40 `25b86e` | 56 `117342` |
-| Cyan | 180° | 9 `b2ffff` | 25 `1fffff` | 41 `25b8b8` | 57 `117373` |
-| Azure | 200° | 10 `b2e5ff` | 26 `1fb4ff` | 42 `2587b8` | 58 `115273` |
-| Cobalt | 220° | 11 `b2ccff` | 27 `3d7eff` | 43 `2556b8` | 59 `113273` |
-| Blue | 240° | 12 `b2b2ff` | 28 `3d3dff` | 44 `2525b8` | 60 `111173` |
-| Indigo | 265° | 13 `d2b2ff` | 29 `8e3dff` | 45 `6225b8` | 61 `3a1173` |
-| Purple | 285° | 14 `ecb2ff` | 30 `cf3dff` | 46 `9325b8` | 62 `5a1173` |
-| Magenta | 300° | 15 `ffb2ff` | 31 `ff1fff` | 47 `b825b8` | 63 `731173` |
-| Pink | 330° | 16 `ffb2d9` | 32 `ff1f8f` | 48 `b8256e` | 64 `731142` |
+| Red | 0° | 1 `ffb2b2` | 17 `ff1f1f` | 33 `cc2929` | 49 `731111` |
+| Vermilion | 20° | 2 `ffccb2` | 18 `ff691f` | 34 `cc5f29` | 50 `733211` |
+| Orange | 35° | 3 `ffdfb2` | 19 `ffa21f` | 35 `cc8829` | 51 `734a11` |
+| Amber | 48° | 4 `fff0b2` | 20 `ffd21f` | 36 `ccab29` | 52 `735f11` |
+| Yellow | 60° | 5 `ffffb2` | 21 `ffff1f` | 37 `cccc29` | 53 `737311` |
+| Lime | 85° | 6 `dfffb2` | 22 `a2ff1f` | 38 `88cc29` | 54 `4a7311` |
+| Green | 120° | 7 `b2ffb2` | 23 `1fff1f` | 39 `29cc29` | 55 `117311` |
+| Emerald | 150° | 8 `b2ffd9` | 24 `1fff8f` | 40 `29cc7a` | 56 `117342` |
+| Cyan | 180° | 9 `b2ffff` | 25 `1fffff` | 41 `29cccc` | 57 `117373` |
+| Azure | 200° | 10 `b2e5ff` | 26 `1fb4ff` | 42 `2996cc` | 58 `115273` |
+| Cobalt | 220° | 11 `b2ccff` | 27 `3d7eff` | 43 `295fcc` | 59 `113273` |
+| Blue | 240° | 12 `b2b2ff` | 28 `3d3dff` | 44 `2929cc` | 60 `111173` |
+| Indigo | 265° | 13 `d2b2ff` | 29 `8e3dff` | 45 `6d29cc` | 61 `3a1173` |
+| Purple | 285° | 14 `ecb2ff` | 30 `cf3dff` | 46 `a329cc` | 62 `5a1173` |
+| Magenta | 300° | 15 `ffb2ff` | 31 `ff1fff` | 47 `cc29cc` | 63 `731173` |
+| Pink | 330° | 16 `ffb2d9` | 32 `ff1f8f` | 48 `cc297a` | 64 `731142` |
 
 Typical uses: grass = lime and green mid-dark (38, 39); foliage = lime, green and emerald deep (54–56); storybook wood = vermilion and orange deep (50, 51), with orange mid-dark (35) for light wood or tan.
 
@@ -131,24 +131,24 @@ Every asset that references `MF_SelectColorFromPalette`, read through the Unreal
 | `MI_RoadLine_Yellow` | LineColorIndex | 9 | pick: 20 pure amber (road paint), nearest 36 |
 | `MI_FemaleBase_Eye` | Sclera / Flare | 79 | 97 |
 | | Line / Pupil | 87 | 105 |
-| | Iris (template default) | 6 | pick: nearest 35 (ΔE 12) |
+| | Iris (template default) | 6 | pick: nearest 35 (ΔE 10) |
 | `MI_FemaleBase_EyeShadow` | C1 zone 17 | 83 | 101 |
 | `MI_FemaleBase_Body` | C1 zones 1, 2, 3, 4, 5 | 73, 74, 71, 74, 71 | 115, 116, 113, 116, 113 |
 | `MI_FemaleBase_Face` | C1 zones 1, 6, 7, 8, 17 (skin) | 73 | 115 |
 | | C1 zone 2 (tongue) | 89 | 130 |
 | | C1 zones 3, 4, 15 (teeth, eye back) | 79 | 97 |
 | | C1 zones 9, 11, 12, 14 (lines, lashes) | 87 | 105 |
-| | C1 zones 10, 13, 16 (brow, upper lash, skull cap) | 9 | pick: nearest 36 (ΔE 13) |
+| | C1 zones 10, 13, 16 (brow, upper lash, skull cap) | 9 | pick: nearest 36 (ΔE 8) |
 | | C1 zone 5 (mouth box) | 1 | check: it may just be the unset default |
 | | C2 zone 1 (blush) | 89 | 130 as is, or the new **127 blush pink** |
 | `MI_HairLong001` | C1 / C2 zone 1 | 9 / 14 | pick: nearest 36 / 38 |
-| `MI_MeshLandscape` | GrassColor / DirtColor | 17 / 4 | 38 (ΔE 8) / pick: 34 or 73 brick |
-| `DA_Nessa` (applied at runtime) | skin / IrisIndex / hair C1 | 71 / 62 / 80 | 113 / pick: 48 or 32 (ΔE 22–23) / 98 |
+| `MI_MeshLandscape` | GrassColor / DirtColor | 17 / 4 | pick: 38 (ΔE 16) or tune / pick: 34 or 73 brick |
+| `DA_Nessa` (applied at runtime) | skin / IrisIndex / hair C1 | 71 / 62 / 80 | 113 / pick: 48 or 32 (ΔE 20–23) / 98 |
 | Spicy MIs (`MI_FemaleBase_Body_Spicy` and others) | not read: the Spicy plugin content wasn't mounted | — | check when Spicy is active (zone 6 C1 = skin, C2 = areola 97–99 → 138–140) |
 
 Unused zones carry the default index 1. Remap them to 1 or leave them; nothing renders them.
 
-**Observation:** most of the v2 colours in use land between v3's pure row (value 1.0) and mid-dark row (value 0.72). Their nearest matches are about ΔE 12 away, which is a visible difference. That suggests the everyday clothing and hair band sits around value 0.85. When tuning, consider raising the mid-dark row toward 0.80–0.85 before picking replacements.
+**Mid-dark value:** most of the v2 colours in use landed between the pure row and a 0.72 mid-dark row, about ΔE 12 from either. Raising mid-dark to 0.80 brought red, orange, gold and amber within ΔE 8–11. The greens (old 14 and 17) moved further away (ΔE 16–17), so tune grass by eye.
 
 ## Open items
 
