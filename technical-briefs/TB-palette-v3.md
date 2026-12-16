@@ -1,0 +1,125 @@
+# TB — Palette v3 (16 × 9, 144 slots)
+
+**Status:** design agreed with Peter 2026-12-15 (M3). Not yet built: `Pallette.psd`, the PNG export, `MF_SelectColorFromPalette` and every palette-indexed material instance still use v2 (16 × 7, 112 slots).
+
+Supersedes the v2 layout in [Art Direction — Colour Palette](../gdd/art-direction.md#colour-palette). The palette intent and discipline rules there are unchanged: **bright and cheerful, as a counterweight to the dystopian setting**, and no material uses colour from outside the palette.
+
+## Why v3
+
+The v2 base block (1–64) was one hue ring at 64 steps, about 5.6° apart. Every entry sat at 43–62 % lightness and 45–75 % saturation. That gave:
+
+- **No strong primaries:** red, yellow, green, cyan, blue and magenta were all somewhat washed out.
+- **No darks and no pastels:** navy, maroon, forest green, chocolate brown and pastel shirts could not be made.
+- **No browns,** apart from two darker oranges.
+- **Near-duplicate neighbours** that two-tone cel shading cannot tell apart.
+
+v3 replaces the hue strip with a hue × value grid, and adds a muted earth row for the environment.
+
+## Layout
+
+Indices run 1–144, left to right and top to bottom, 16 per row.
+
+| Row | Indices | Contents |
+|-----|---------|----------|
+| 1 | 1–16 | Base: **light** (pastel) |
+| 2 | 17–32 | Base: **pure** (the six primaries) |
+| 3 | 33–48 | Base: **mid-dark** |
+| 4 | 49–64 | Base: **deep** |
+| 5 | 65–80 | **Muted / earth** (environment) |
+| 6 | 81–96 | **Reserved**, blank |
+| 7 | 97–112 | Greyscale 97–105 · signature 106–111 · 112 reserved for a future signature colour |
+| 8 | 113–128 | Skin: light 113–120 · darker 121–124 · reddish bronze 125 · porcelain 126 · blush 127–128 |
+| 9 | 129–144 | Mouth interior 129–137 · areola 138–140 · 141–144 reserved (pinker areola set) |
+
+## Rows 1–4: base hue × value
+
+Each base row uses the same 16 hue columns. The six primaries sit at their exact hues (0°, 60°, 120°, 180°, 240°, 300°). The extra columns are weighted toward red → yellow, where clothing and props need the most choice.
+
+The values are generated in HSV:
+
+| Row | Saturation | Value | Note |
+|-----|-----------|-------|------|
+| Light | 0.30 | 1.00 | |
+| Pure | 0.88 | 1.00 | Anime-style pull-back from 100 % (Peter 2026-12-15). Cobalt, blue, indigo and purple (210°–290°) use **0.76** so they don't read darker than the warm side. |
+| Mid-dark | 0.80 | 0.72 | |
+| Deep | 0.85 | 0.45 | Jewel-toned darks, not muddy ones. Browns come from the vermilion, orange and amber columns. |
+
+These are **generated starting values**, to be tuned by eye in `Pallette.psd` as v2's flesh row was.
+
+| Col | Hue | Light (1+) | Pure (17+) | Mid-dark (33+) | Deep (49+) |
+|-----|-----|-----------|-----------|---------------|-----------|
+| Red | 0° | 1 `ffb2b2` | 17 `ff1f1f` | 33 `b82525` | 49 `731111` |
+| Vermilion | 20° | 2 `ffccb2` | 18 `ff691f` | 34 `b85625` | 50 `733211` |
+| Orange | 35° | 3 `ffdfb2` | 19 `ffa21f` | 35 `b87a25` | 51 `734a11` |
+| Amber | 48° | 4 `fff0b2` | 20 `ffd21f` | 36 `b89a25` | 52 `735f11` |
+| Yellow | 60° | 5 `ffffb2` | 21 `ffff1f` | 37 `b8b825` | 53 `737311` |
+| Lime | 85° | 6 `dfffb2` | 22 `a2ff1f` | 38 `7ab825` | 54 `4a7311` |
+| Green | 120° | 7 `b2ffb2` | 23 `1fff1f` | 39 `25b825` | 55 `117311` |
+| Emerald | 150° | 8 `b2ffd9` | 24 `1fff8f` | 40 `25b86e` | 56 `117342` |
+| Cyan | 180° | 9 `b2ffff` | 25 `1fffff` | 41 `25b8b8` | 57 `117373` |
+| Azure | 200° | 10 `b2e5ff` | 26 `1fb4ff` | 42 `2587b8` | 58 `115273` |
+| Cobalt | 220° | 11 `b2ccff` | 27 `3d7eff` | 43 `2556b8` | 59 `113273` |
+| Blue | 240° | 12 `b2b2ff` | 28 `3d3dff` | 44 `2525b8` | 60 `111173` |
+| Indigo | 265° | 13 `d2b2ff` | 29 `8e3dff` | 45 `6225b8` | 61 `3a1173` |
+| Purple | 285° | 14 `ecb2ff` | 30 `cf3dff` | 46 `9325b8` | 62 `5a1173` |
+| Magenta | 300° | 15 `ffb2ff` | 31 `ff1fff` | 47 `b825b8` | 63 `731173` |
+| Pink | 330° | 16 `ffb2d9` | 32 `ff1f8f` | 48 `b8256e` | 64 `731142` |
+
+Typical uses: grass = lime and green mid-dark (38, 39); foliage = lime, green and emerald deep (54–56); storybook wood = vermilion and orange deep (50, 51), with orange mid-dark (35) for light wood or tan.
+
+## Row 5: muted / earth (65–80)
+
+These are the environment's grounded tones. The bright base rows stay for characters, clothing and props, and the world gets its realistic tones here without darkening the base palette. Values are hand-picked starting points.
+
+| # | Hex | Name | # | Hex | Name |
+|---|-----|------|---|-----|------|
+| 65 | `7a7a3a` | Olive | 73 | `a8553a` | Terracotta brick |
+| 66 | `8fa37a` | Sage | 74 | `9a4a26` | Rust |
+| 67 | `5a6b2e` | Moss | 75 | `b58a8a` | Dusty rose |
+| 68 | `c2b25e` | Dry grass | 76 | `5a6f87` | Slate blue |
+| 69 | `d9c49a` | Sand | 77 | `5f8a85` | Dusty teal |
+| 70 | `c9a26b` | Pale wood | 78 | `9a928a` | Warm grey |
+| 71 | `8a7a66` | Weathered grey-brown | 79 | `868d96` | Cool grey |
+| 72 | `4a3324` | Dark bark | 80 | `3a3f47` | Asphalt charcoal |
+
+The neutral greyscale (97–105) still covers concrete (about 99–100) and asphalt (about 102–103). The warm grey, cool grey and charcoal here keep large surfaces from looking flat and lifeless.
+
+## Rows 7–9: predefined colours, re-indexed
+
+The hex values are **unchanged from v2**; only the indices move.
+
+| v2 | v3 | Contents |
+|----|----|----------|
+| 79–87 | 97–105 | Greyscale, white → black (white 79 → 97, black 87 → 105) |
+| 65–70 | 106–111 | Signature colours (story spoiler: see the art-direction note) |
+| — | 112 | Reserved: future signature colour |
+| 71–78 | 113–120 | Flesh, light (pink, peach and golden undertones; most of the female cast sits in the pink range) |
+| 104–107 | 121–124 | Flesh, darker: olive tan, warm bronze, deep, deepest |
+| — | 125 | **New:** reddish bronze `d0946a` (anime male tan) |
+| — | 126 | **New:** porcelain `fff0ee` (cool, near-white pink) |
+| 100–103 (empty) | 127–128 | **New:** blush pink `f29aa6` (light skin), blush rose `d9786f` (bronze skin) |
+| 88–96 | 129–137 | Mouth interior (the v2 blush stand-ins 88 → 129 and 96 → 137) |
+| 97–99 | 138–140 | Areola |
+| 108–112 (empty) | — | Gone; their role moves to rows 6 and 9 |
+| — | 141–144 | Reserved: pinker areola set (Peter's 2026-11-20 request) |
+
+The cheek-blush set drops from the four slots earmarked in v2 to two. Blush strength is already a material parameter, so two colours cover the cast.
+
+## Implementation checklist
+
+1. **`Pallette.psd`:** the canvas grows to 16 × 9 swatches. Rebuild rows 1–5 from the tables above, move the v2 named shape layers to their new indices, and add 125–128. Export over `Meghan/textures/Pallette.png`, then reimport `T_Pallette`.
+2. **`MF_SelectColorFromPalette`:** change the grid constants 16 × 7 → 16 × 9 and the index clamp 112 → 144. Optionally read the grid size with a **TextureProperty (Texture Size)** node divided by a fixed swatch size, so the function never needs editing again.
+3. **Re-index every palette-indexed material instance** using the map above. Known users:
+   - `M_Master_Eye` defaults and `MI_FemaleBase_Eye`: sclera / flare 79 → 97, line / pupil 87 → 105. The iris was 6 (`de8c43`), which has no exact v3 match: pick 19, 35 or a tuned orange by eye.
+   - `MI_FemaleBase_Body` / `Face` / `Body_Spicy` and `MI_FemaleBase_EyeShadow`: skin, blush, lips, mouth zones, areola (the Spicy zone 6 C2).
+   - `M_Master_Ground` instances, including the bright-red river-dam debug colour.
+   - The UI style guide's CommonUI style assets, if they store palette indices rather than hex.
+   - Old 1–64 users have no automatic mapping: match each one by eye to rows 1–5.
+4. **Blender:** any material still reading the v2 PNG by index gets the same remap.
+5. **Docs:** update the art-direction palette table and image, and the TB-materials "112-slot" references and eye defaults.
+
+## Open items
+
+- **Blank-slot colour:** decide what row 6 and the reserved slots render as. A colour that is clearly not in the palette makes an accidental use obvious on screen.
+- **Tune by eye:** the pure row, the earth row's greys and dusty rose, and the iris replacement.
+- **Future signature colour** for 112, decided when needed.
