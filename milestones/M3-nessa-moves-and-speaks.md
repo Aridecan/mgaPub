@@ -149,16 +149,24 @@ saturation 61–79 % and brightness 71–89 %. So there are:
 The nine free slots (100–103, 108–112) are not enough to fix this on their own; 100–103 are also
 earmarked for blush, and pinker areola tones are wanted too.
 
+**Design agreed 2026-12-15 (Peter): palette v3**, a 16 × 9 grid of 144 slots. Spec:
+[TB — Palette v3](../technical-briefs/TB-palette-v3.md); tracking issue mgaPub#54. This **replaces the
+2026-12-14 plan** (replace colours inside their slots and don't renumber). v3 renumbers everything:
+
+- Rows 1–4 are hue × value: the six primaries at exact hues, with the pure row pulled back 10 %.
+- Row 5 holds muted earth tones and row 6 is reserved.
+- Greys, signature, flesh, mouth and areola keep their colours but move to rows 7–9.
+
 **Definition of Done**
 
-- [ ] List every material instance, data asset and UI token that uses slots 1–64. Nessa's eyes (62)
+- [x] Agree the new base set with Peter (2026-12-15).
+- [ ] List every material instance, data asset and UI token that uses palette indices. Nessa's eyes (62)
       are one.
-- [ ] Agree the new base set with Peter. **Replace colours inside their slots and don't renumber**, so
-      nothing in use changes unless it's on the list and checked.
-- [ ] Update `Pallette.psd`, the exported PNG, `T_Pallette`, and the tables and image in Art Direction.
+- [ ] Rebuild `Pallette.psd` at 16 × 9, export the PNG, reimport `T_Pallette`. Change
+      `MF_SelectColorFromPalette` to 16 × 9 and clamp at 144.
+- [ ] Remap every user with the spec's old → new table. Update the tables and image in Art Direction and
+      the TB-materials references.
 - [ ] Check Nessa and the road materials in game afterwards.
-
-Signature colours (65–70) and the flesh, grey and mouth ranges stay as they are.
 
 ---
 

@@ -110,7 +110,7 @@ The cheek-blush set drops from the four slots earmarked in v2 to two. Blush stre
 1. **`Pallette.psd`:** the canvas grows to 16 × 9 swatches. Rebuild rows 1–5 from the tables above, move the v2 named shape layers to their new indices, and add 125–128. Export over `Meghan/textures/Pallette.png`, then reimport `T_Pallette`.
 2. **`MF_SelectColorFromPalette`:** change the grid constants 16 × 7 → 16 × 9 and the index clamp 112 → 144. Optionally read the grid size with a **TextureProperty (Texture Size)** node divided by a fixed swatch size, so the function never needs editing again.
 3. **Re-index every palette-indexed material instance** using the map above. Known users:
-   - `M_Master_Eye` defaults and `MI_FemaleBase_Eye`: sclera / flare 79 → 97, line / pupil 87 → 105. The iris was 6 (`de8c43`), which has no exact v3 match: pick 19, 35 or a tuned orange by eye.
+   - `M_Master_Eye` defaults and `MI_FemaleBase_Eye`: sclera / flare 79 → 97, line / pupil 87 → 105. The master's default iris is 6 (`de8c43`), and **Nessa's eyes use 62** (mgaPub#54). Neither has an exact v3 match, so pick each by eye.
    - `MI_FemaleBase_Body` / `Face` / `Body_Spicy` and `MI_FemaleBase_EyeShadow`: skin, blush, lips, mouth zones, areola (the Spicy zone 6 C2).
    - `M_Master_Ground` instances, including the bright-red river-dam debug colour.
    - The UI style guide's CommonUI style assets, if they store palette indices rather than hex.
