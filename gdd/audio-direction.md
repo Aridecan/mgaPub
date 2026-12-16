@@ -121,6 +121,13 @@ Voice overs are AI-generated using tools that accept dialogue and emotional cont
 
 AI VO is the shipped product until replacement is feasible. It is not a temporary stopgap; it is the practical approach for a solo developer with a story-heavy game and a large script.
 
+**Policy (Peter, 2026-12-16): voice is the one exception to MGA's human-made content rule.** Everything else in the game (meshes, materials, textures, characters, world, music) is human-made, as the June 2026 dev report states. The first shipping release uses an AI voice-actor set. Human voice actors replace it if funds allow once the script is complete. Obligations that follow:
+
+- **Public disclosure:** the June report's absolute wording is corrected in the December 2026 report.
+- **Steam:** the AI-generated content disclosure in the store content survey covers the voices.
+- **Voice model terms:** the licence and the voice owner's consent must allow commercial use in a game with adult content tiers.
+- **Pipeline:** a CoreX infrastructure milestone, not M3. M3's test line ("Nessa speaks one line", #53) uses an owned human VO pack (Ovani) to prove the face pipeline.
+
 ### Replacement Plan
 
 Once the game is feature-complete and story-complete — script locked, no more dialogue changes — human voice actors are the target if budget allows. The replacement is a full cast swap. The AI performances serve as casting reference; the dialogue document serves as the director's brief. No additional preparation is needed at that point beyond scheduling.
