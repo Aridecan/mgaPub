@@ -88,8 +88,11 @@ a fresh sync of the editor shows no stale terrain sections.
       movement and crouch packs ([#35](https://github.com/Aridecan/mgaPub/issues/35)). **2026-12-15:**
       155 stand + 61 crouch clips, root motion enabled; the blend space uses the Gamma idle, walk and
       run, with no foot sliding. The pack has no sprint and no jump; the jump is still Manny's.
-- [ ] **Trajectory adapter**: a small C++ piece that turns GMC velocity and input history into the
-      predicted path Motion Matching needs.
+- [x] **Trajectory adapter**: a small C++ piece that turns GMC velocity and input history into the
+      predicted path Motion Matching needs. **2026-12-16 (P4 CL 316):** `UAridGGmcTrajectoryPredictor`
+      implements Pose Search's trajectory-predictor interface by re-running GMC's grounded movement
+      maths forward; `ABP_FemaleBase` generates and draws the path, checked in PIE. Trap: the GMC
+      component isn't findable at Initialize Animation, so the predictor finds it itself on first use.
 - [ ] **Walk, run and crouch run on Motion Matching**, with a pose database per stance. Crouch
       includes the GMC side: input, lower capsule, speed, and a check for headroom before standing.
 - [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
