@@ -150,6 +150,8 @@ Every asset that references `MF_SelectColorFromPalette`, read through the Unreal
 
 Checked with the DLCs loaded: nothing in SuperSpicy or the LocText packs references the palette. `T_Pallette` is imported from `D:/Aridecan/export/Pallette.png` at 1600 × 900, Nearest, UI group, Never Stream, no mips, sRGB, uncompressed.
 
+**Hard-coded constants (found 2026-12-15, after the city showed pink):** `M_MeshLandscape` and `M_Landscape` each feed two **Constant** nodes straight into `MF_ColorSelector`: **15** (v2 green, flat-top branch) and **71** (v2 light flesh, other branch). Parameter scans can't see these. Fix: 15 → 38; 71 → 113 (the same colour) or an earth entry. Peter is editing them. No other palette material has constant indices; checked the six masters. Better long-term: promote them to parameters (for example `FlatColor` / `SlopeColor`).
+
 Unused zones carry the default index 1. Remap them to 1 or leave them; nothing renders them.
 
 **Mid-dark value:** most of the v2 colours in use landed between the pure row and a 0.72 mid-dark row, about ΔE 12 from either. Raising mid-dark to 0.80 brought red, orange, gold and amber within ΔE 8–11. The greens (old 14 and 17) moved further away (ΔE 16–17), so tune grass by eye.
