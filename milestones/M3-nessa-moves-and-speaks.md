@@ -107,6 +107,9 @@ a fresh sync of the editor shows no stale terrain sections.
       from the planned run skill doesn't slide. It works on the pose only, so unlike Motion Warping
       below it shouldn't depend on `CharacterMovementComponent`. Past about +30% speed, sprint clips
       are needed instead.
+      **2026-12-17:** scale decided (Peter): gait speed = clip speed x the mesh scale x a multiplier for
+      the run skill (Nessa: walk 118, jog 194, run 360), in `UAridGGmcMovementComponent` (`SetGait`,
+      `GetGaitSpeed`); play rate is left for transitions.
 - [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
       [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
       warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
