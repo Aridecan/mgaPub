@@ -154,6 +154,13 @@ mouse locked as its primary and only accepts **added** keys.
 | **LB** `IMC_Pad_LB` | `ActionSlot7` | `ActionSlot8` | `ActionSlot9` | D-pad←→=`CyclePartyPrev/Next`·D-pad↑↓=`CameraZoomIn/Out` |
 | **LB+LT** `IMC_Pad_LBLT` | `ActionSlot10` | `CameraToggle` | `Inventory` | — |
 
+**Sprint is one action, two behaviours (2026-12-17, Peter):** hold on keyboard (Shift), **latch** on
+the pad (L3 is tiring to hold). Still one `IA_Sprint` and one `Sprint` row, so a rebound pad button
+latches too. The pawn picks the behaviour from CommonInput's current input type: Gamepad ->
+`ToggleRun` on Started; otherwise `SetWantsToRun` true on Started / false on Completed
+(`UAridGGmcMovementComponent`). A latched run clears itself when she stops. A hold/latch player
+setting per device is a possible later accessibility option, not built.
+
 **A (Jump) and RT (Interact) are locked** — the rebind UI must present them read-only (CB-controls:
 the two time-critical inputs are never modified). Enforce in the UI + the conflict layer.
 
