@@ -110,6 +110,8 @@ a fresh sync of the editor shows no stale terrain sections.
       **2026-12-17:** scale decided (Peter): gait speed = clip speed x the mesh scale x a multiplier for
       the run skill (Nessa: walk 118, jog 194, run 360), in `UAridGGmcMovementComponent` (`SetGait`,
       `GetGaitSpeed`); play rate is left for transitions.
+      Stick snap (P4 CL 325): under half tilt she walks, above it she moves at the chosen gait, never
+      in between. Seen for the flurry work: turn clips used as straight filler (WalkTurn_180L for ~3 s).
 - [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
       [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
       warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
