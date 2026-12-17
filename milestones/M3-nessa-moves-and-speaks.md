@@ -112,6 +112,9 @@ a fresh sync of the editor shows no stale terrain sections.
       `GetGaitSpeed`); play rate is left for transitions.
       Stick snap (P4 CL 325): under half tilt she walks, above it she moves at the chosen gait, never
       in between. Seen for the flurry work: turn clips used as straight filler (WalkTurn_180L for ~3 s).
+      Run gait (P4 CL 328): Shift held or L3 latched (clears when she stops); crouch blocks it. Pose
+      Search ignores mesh scale, so Pose History's Trajectory Speed Multiplier = 1 / her scale puts the
+      query in clip units; without it Run_F_End beat the run loop every stride.
 - [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
       [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
       warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
