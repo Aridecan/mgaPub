@@ -95,6 +95,18 @@ a fresh sync of the editor shows no stale terrain sections.
       component isn't findable at Initialize Animation, so the predictor finds it itself on first use.
 - [ ] **Walk, run and crouch run on Motion Matching**, with a pose database per stance. Crouch
       includes the GMC side: input, lower capsule, speed, and a check for headroom before standing.
+      **2026-12-16:** walk and jog on Motion Matching (P4 CL 317; the clips needed Force Root Lock),
+      crouch done (CL 318: `UAridGGmcMovementComponent`, `E_Postures` on Posture Up/Down, a second
+      database), footstep notifies on every clip (CL 319). **Open:** the run gait (383 cm/s) is in
+      the database but no input asks for it yet.
+- [ ] **Motion Matching polish:** play-rate range on the Motion Matching node; Nessa's 0.941 scale
+      against the clips' speeds; snap a half-pushed stick to walk or jog (speeds read from the
+      movement component, never hard-coded, so a run skill can raise them); a key for the run gait;
+      clip flurries on sharp reversals. **Investigate stride warping** (and orientation warping), from
+      the engine's Animation Warping plugin: it changes the stride to fit the speed, so faster running
+      from the planned run skill doesn't slide. It works on the pose only, so unlike Motion Warping
+      below it shouldn't depend on `CharacterMovementComponent`. Past about +30% speed, sprint clips
+      are needed instead.
 - [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
       [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
       warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
