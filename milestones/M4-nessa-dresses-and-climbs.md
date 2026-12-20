@@ -100,6 +100,24 @@ Made in Marvelous Designer and fitted to Nessa's scale (0.941) and bust setting.
 - [ ] **Core can't show nudity.** Core underwear is part of the body and can't be removed. The leak audit
       confirms the Core build contains no nude option. Removing underwear needs the existing Spicy body.
 
+### Breast jiggle and strap dents: Definition of Done
+
+Added by Peter, 2026-12-20. It was listed as out of scope the day before. How it works is in
+[Character Pipeline](../gdd/character-pipeline.md#breast-jiggle-and-clothing).
+
+- [ ] **Her breasts move with her** when she walks, runs, lands and climbs, and settle naturally.
+- [ ] **Each garment stores a support value**, and what she's wearing sets how much movement there is.
+      Changing clothes changes it smoothly, with no pop.
+- [ ] **Fitted clothes move with the body.** The fitted top follows the same bones, so nothing pokes through.
+- [ ] **Simulated clothes react to the body.** The open jacket rests on her chest and moves with it, without
+      jitter or cutting in.
+- [ ] **It works across the bust range:** 0, Nessa's 0.5, and 1.
+- [ ] **Core stays covered at the furthest the jiggle can reach.** The export check that proves her underwear
+      covers her also runs at that limit.
+- [ ] **Tight straps press into her skin.** The Core underwear's straps and hip band leave a slight dent, made
+      offline as a shape, not simulated in the game. See
+      [Strap Dents](../gdd/character-pipeline.md#strap-dents).
+
 ### Hair base: Definition of Done
 
 The current hair is a good prototype, and this replaces it. It improves the
@@ -128,7 +146,8 @@ This removes the old piece that ran from the skull out to the hair.
       didn't reach this decision.
 
 **Done when**, in a packaged build, she puts on and takes off all four garments in any allowed order, and
-swaps between hairstyles with no visible seam.
+swaps between hairstyles with no visible seam. She can run and land in each outfit, and the jiggle suits what
+she's wearing without disturbing it.
 
 ---
 
@@ -179,7 +198,9 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
   stairs and slopes.
 - **Restraints:** applying, escaping or struggling, grappling, feet tied together, a Spicy restraint item (it
   would work the same way as the SuperSpicy one).
-- **Clothes:** high heels, hats, animated dressing, damage, pockets, extra Spicy garments, jiggle. Knee
+- **Clothes:** high heels, hats, animated dressing, damage, pockets, extra Spicy garments, clothes that press
+  or lift the breasts into a different shape, strap dents beyond the Core underwear, and
+  Chaos Flesh running in the game. Knee
   corrective bones wait unless a crouch looks bad in the skirt.
 - **Voice:** the rest of the cast, other languages, the full script, conversations, subtitles.
 - **Everything else:** saves, the almanac and day/night cycle, NPCs and navigation, combat, the Linux build,
@@ -195,6 +216,7 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 | **2** | Hair base, then the two hairstyles ([#64](https://github.com/Aridecan/mgaPub/issues/64), [#65](https://github.com/Aridecan/mgaPub/issues/65)) | Peter models, Claude writes the export check | — |
 | **3** | Shoulder corrective bones ([#66](https://github.com/Aridecan/mgaPub/issues/66)) | Peter | — |
 | **4** | Garments ([#67](https://github.com/Aridecan/mgaPub/issues/67)) | Peter | 1, and 3 for the jacket |
+| **4b** | Breast jiggle, support values per garment, then strap dents ([#72](https://github.com/Aridecan/mgaPub/issues/72)) | Split: Claude writes the C++ and the export check, Peter the Anim Blueprint and the tuning | The bare setup needs nothing; support values need one garment from 4 |
 | **5** | Wardrobe menu and layer rules ([#68](https://github.com/Aridecan/mgaPub/issues/68)) | Split: Claude writes the C++, Peter the widget | One garment from 4 |
 | **6** | High mantle and ledge hang ([#69](https://github.com/Aridecan/mgaPub/issues/69)) | Split: Claude writes the C++, Peter the editor work | 1 |
 | **7** | Voice pipeline ([#70](https://github.com/Aridecan/mgaPub/issues/70)) | Claude drives, Peter picks the voice and the takes | 1 |
@@ -204,7 +226,8 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 
 Each answers a question that could change the plan:
 
-1. **Can one simple garment get from Marvelous Designer into a packaged build?**
+1. **Can one simple garment get from Marvelous Designer into a packaged build?** Use a fitted top, and run it
+   with a rough jiggle, because that shows early whether the two get along.
 2. **Are there ledge clips we can use?** Check Epic's Game Animation Sample (owned, not downloaded).
 3. **Does stride warping look right** at a chained step length?
 4. **Can we use the voice tools?** The questions above went to bilibili
@@ -223,9 +246,10 @@ Each answers a question that could change the plan:
 
 M4 is bigger than M3. Cut in this order:
 
-1. Sideways movement on a ledge.
-2. The second hairstyle. The base is then less well proven.
-3. Wrists cuffed in front. Behind the back is the harder case, so keep that one.
+1. The strap dents. Nothing else waits for them.
+2. Sideways movement on a ledge.
+3. The second hairstyle. The base is then less well proven.
+4. Wrists cuffed in front. Behind the back is the harder case, so keep that one.
 
 ### Risks
 
@@ -234,6 +258,7 @@ M4 is bigger than M3. Cut in this order:
 | **No usable ledge clips** | Buy or hand-animate them, or ship the high mantle alone |
 | **Stride warping looks wrong on a chain** | Make short-step clips with their own pose database |
 | **The skirt misbehaves while climbing** | Limit or pause its simulation during the climb |
+| **The jiggle upsets the simulated jacket** | Limit how far the jiggle can travel, or raise the jacket's support value. Last resort: pin the jacket's chest panel to the body |
 | **Neither voice tool is good enough, or allowed** | Close the goal with a written answer. The other two don't wait for it |
 | **UE 5.9 breaks something** | M4 doesn't start until a weekly build has passed on 5.9 |
 

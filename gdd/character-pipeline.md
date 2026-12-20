@@ -335,12 +335,85 @@ The **Core underwear** is the exception: it's part of the Core body mesh, not a 
 
 Hair is **not** made in Marvelous Designer — it is hand-modelled in Blender using the 2AM skull-cap method described above.
 
+### Breast Jiggle and Clothing
+
+Added to [CoreX-M4](../milestones/M4-nessa-dresses-and-climbs.md) by Peter, 2026-12-20. Nothing is built yet.
+
+The jiggle moves **bones**, not cloth. `c_breast_01/02_l/r` are already in the skeleton and weighted, and the
+physics asset already has spheres on `c_breast_02`. Everything else follows those bones.
+
+**Order each frame:** animation, then jiggle, then cloth. The jiggle runs in the body's post-process Anim
+Blueprint, so cloth always sees the final chest position. Cloth is pushed by the body but never pushes back,
+so the bones can't feel a tight top. That is why each garment has to say how much it supports.
+
+| Case | What happens |
+|---|---|
+| **Marvelous Designer** | Garments are draped on the body at rest, with no jiggle. The jiggle always settles back to that same shape, so the drape stays correct |
+| **Fitted garment, not simulated** | Copies the body's weights, including the breast bones, so it moves with the skin. Skin under it is hidden |
+| **Simulated garment** | Collides with the chest spheres, which ride the breast bones. Its weights there match the body's too |
+| **Core underwear** | Part of the body mesh, and the export already copies its weights from the body |
+
+**Support value.** Each garment stores one from 0 (none) to 1 (held still). The highest value she is wearing
+wins; they don't add up. Core underwear sets the minimum. A change blends over a fraction of a second. A
+restraint is clothing, so it can have a value too.
+
+**Rules**
+
+- **Travel is limited.** A hard limit on how far the bones can move is what garments are fitted against and what
+  the Core coverage check tests.
+- **Bust size scales it.** The `Bust` morph moves the skin but not the bones. The bone pivot, sphere size, travel
+  limit and weight all have to follow the bust value, and be set before cloth starts.
+- **Sudden moves reset it.** Teleports and spawns reset the jiggle and the cloth together, so neither is
+  thrown across the room.
+
+**First choice: AnimDynamics** on the existing bones. Still to be tested: whether those bones are placed well
+enough or new ones are needed, and whether cloth on a separate garment reads the jiggled bones in the same
+frame.
+
+#### Strap Dents
+
+Tight straps and waistbands press into the skin a little, such as bra straps or the sides of panties at the hips
+(Peter, 2026-12-20). **The dent is made offline and stored as a shape.** Nothing is simulated in the game.
+
+| Garment | Where the dent lives |
+|---|---|
+| **Core underwear** | Always worn, so the export folds its dents into the Core body, the way `CoreRemove` is folded in. No morph and no cost |
+| **Anything that comes off** | A morph on the body. The garment names it and the wardrobe turns it on and off |
+
+**Rules**
+
+- **One dent per position, not per garment.** Garments whose edges sit in the same place share one, like the
+  [headwear classes](#headwear-classes). Start with bra straps, underbust band and hip band. Stocking tops
+  and cuffs can follow.
+- **Tier dents stay in their tier.** A dent used only by Spicy or SuperSpicy items goes on that tier's body mesh,
+  never in the base game.
+- **Subtle:** a few millimetres, with a slight bulge beside the strap. It has to survive the toon shading, so the
+  shape must carry its own normals.
+- **It moves with the jiggle**, because it's part of the skin that the breast bones carry.
+- **Checked at `Bust` 0, 0.5 and 1.** A dent made at one size may sit wrong at another.
+
+**How to make one**, simplest first:
+
+1. **Sculpt it** in Blender as a shape key. This sets the look we're after.
+2. **Marvelous Designer's soft body**, while the garment is being draped. Custom avatars are supported from
+   version 2025.1.
+3. **Chaos Flesh**, simulated offline in the editor. The plugin is experimental, so it's only worth it if the first
+   two don't look right.
+
+Methods 2 and 3 only help if the result keeps the body's vertex count and order, because a morph needs both.
+
+**Still to be tested:** whether the body has enough vertices along the strap lines for a clean groove. If not, add
+edge loops there before more garments are fitted, or draw the dent with a normal map instead.
+
+**Not planned: Chaos Flesh running in the game.** In the UE 5.8.4 source it is experimental and has no support for
+morphs like `Bust`. Clothes can't react to it either, because cloth collides with the physics asset's shapes.
+
 ### Spawn-Time Pipeline
 
 The character spawn sequence ensures consistent physics:
 
 1. Apply uniform XYZ scale to body mesh
-2. Apply breast size shape key to body mesh
+2. Apply breast size shape key to body mesh, and scale the jiggle and chest collision to match
 3. Attach hair (front + back) to head sockets — inherits body scale
 4. Attach clothing — inherits body scale; apply matching breast morph
 5. Attach headwear (if any): set the hair's `Hat_<Class>` morph, hide the hat's covered regions, and register the hat's physics asset as a cloth collision source
