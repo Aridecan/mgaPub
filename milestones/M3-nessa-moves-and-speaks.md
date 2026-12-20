@@ -70,6 +70,7 @@ a fresh sync of the editor shows no stale terrain sections.
 - The Pixeldrain account, Pro plan and API key; a Gofile account later, for the backup test.
 - The two Discord webhooks, and somewhere private for the failure alert. Done 2026-12-15: `#ci-alerts`.
 - `#superspicy-builds-weekly` with its webhook, in Jenkins as `discord-webhook-superspicy-builds-weekly`.
+  Done, confirmed 2026-12-18.
 - All keys go into Jenkins credentials, never into Perforce.
 
 ### Check early
@@ -106,7 +107,7 @@ a fresh sync of the editor shows no stale terrain sections.
       the engine's Animation Warping plugin: it changes the stride to fit the speed, so faster running
       from the planned run skill doesn't slide. It works on the pose only, so unlike Motion Warping
       below it shouldn't depend on `CharacterMovementComponent`. Past about +30% speed, sprint clips
-      are needed instead.
+      are needed instead. **Moved to M4's first week** (Peter, 2026-12-19), on UE 5.9.
       **2026-12-17:** scale decided (Peter): gait speed = clip speed x the mesh scale x a multiplier for
       the run skill (Nessa: walk 118, jog 194, run 360), in `UAridGGmcMovementComponent` (`SetGait`,
       `GetGaitSpeed`); play rate is left for transitions.
@@ -120,9 +121,21 @@ a fresh sync of the editor shows no stale terrain sections.
       warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
       (2026-12-15, so the Gamma clips stay on the capsule), which also drops montage root motion in
       the AnimBP. Find out how GMC reads a montage's root motion before building the mantle.
-- [ ] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
-- [ ] **No snap at curbs** ([#44](https://github.com/Aridecan/mgaPub/issues/44)): her body eases to
+      **Checked 2026-12-18 (source read, not yet tried):** GMC takes root motion straight from the montage
+      asset, so *Ignore Root Motion* can stay. Epic's Motion Warping works through an owner adapter, so a
+      small GMC adapter should do, called from a `PreProcessRootMotion` override; no custom warp expected.
+      Also needed: a custom movement mode for the climb (grounded movement would hold her to the floor),
+      *Ignore Root Motion Z* off in the montage's GMC metadata (it is on by default), a full-body montage
+      slot in `ABP_FemaleBase`, ledge detection, and a mantle clip (Epic's Game Animation Sample: owned, not
+      downloaded). Watch her 0.941 mesh scale, which also scales the root motion.
+- [x] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
+      **2026-12-18:** holding a direction on landing skips the standing landing clip (`bMoveHeld` in
+      `ABP_FemaleBase`, pending CL 340). Accepted by Peter in the editor.
+- [x] **No snap at curbs** ([#44](https://github.com/Aridecan/mgaPub/issues/44)): her body eases to
       the new height over a fraction of a second. **Smoothing only.** Placing each foot is later work.
+      **2026-12-18:** body and camera ease over 0.15 s (`FAridGStepSmoother`, pending CL 342).
+      Seen working in the editor and accepted by Peter for CoreX; the log shows steps up to 18 cm smoothed.
+      Climbing stairs needs more work later, with foot placement.
 
 ### Face: Definition of Done
 
@@ -135,10 +148,11 @@ a fresh sync of the editor shows no stale terrain sections.
       Audio2Face before authoring anything. **2026-12-14: Epic's solver plus our own remap to ARKit
       52, baked in the editor** (Peter chose to try the remap before Audio2Face). It works on
       `newbase53`; tuning waits for the FemaleBase head. Audio2Face wasn't needed.
-- [ ] **Face shapes authored on FemaleBase**, including the teeth and tongue, which are loose parts
+- [x] **Face shapes authored on FemaleBase**, including the teeth and tongue, which are loose parts
       inside the face mesh. **`jawOpen` must move the lower teeth and tongue**; on `newbase53` they
       follow a jaw bone and stayed put. Then retune the remap on this head. The Core/Spicy export
-      rules apply unchanged.
+      rules apply unchanged. **2026-12-18: done.** 52 shapes on Core and Spicy (P4 CL 337), and the
+      remap is tuned on this head (v3).
 - [ ] **Nessa speaks one line in game**, with voice and face started from one place so they can't
       drift apart.
 - [ ] **Line-to-animation pairing decided** and recorded: how a `UDialogueWave` and its face animation

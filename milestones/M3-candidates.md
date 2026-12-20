@@ -4,6 +4,10 @@
 > It takes the delivery pipeline, the first steps of Motion Matching and traversal, and the facial
 > animation pipeline from this list. Everything else here is still a candidate for later.
 >
+> **M4 was scoped on 2026-12-19: see [CoreX-M4 — Nessa Dresses and Climbs](M4-nessa-dresses-and-climbs.md).** It takes the third
+> override mechanism (animation), high mantles and ledge hangs, hair simulation, the clothing pipeline and
+> the shoulder corrective bones from this list.
+>
 > **Status: a candidates list, not a committed milestone.** It exists because M3 items have been accumulating across
 > [M1](M1-framework-and-ci.md), [M2](M2-delivery-girl-first-run.md), the GDD and the creative briefs,
 > and were becoming hard to see as a set.
@@ -239,6 +243,20 @@ legal for the moves when they arrive.
 | Item | Note |
 |---|---|
 | **The almanac + day/night cycle** | Peter: *"go through all the code again there and convert it over UE and check to make sure it all works properly."* A **review-and-port**, not a drop-in. It is **not in Perforce** — the source lives in the `mga` meta repo, and nothing was lost. **ASCII-sweep it before it enters P4**: some source is already U+FFFD-corrupted, and filetype `unicode` corrupts on the build agent only. ~580 LOC of existing tests make the port verifiable. The real argument for care is not the visuals — the **time service** will be consumed by job schedules, the school calendar, CP fatigue, weather, lighting and NPC routines, and that many consumers make the interface expensive to change later |
+
+## Added 2026-12-19, while scoping M4
+
+None of these is in M4. They are listed so they are not lost.
+
+| Item | Note |
+|---|---|
+| **Pipe and ladder climbing** | Left out of M4 (Peter, 2026-12-19). Aimed at M5 |
+| **The rest of the AI voice pipeline** | M4 covers one voice and about 20 lines. Left: the rest of the cast, other languages, the full script, conversations, subtitles |
+| **Applying and escaping restraints** | M4 covers only how she moves in them. See [CB — Restraint Escape](../creative-briefs/CB-restraint-escape.md) |
+| **Saves** | Not started |
+| **NPCs and navigation** | Not started |
+| **Combat** | Not started |
+| **Linux build** | The secondary platform; nothing proven yet |
 
 ---
 

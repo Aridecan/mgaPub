@@ -189,6 +189,13 @@ joints later means re-skinning everything authored in between.
 
 ### Modelling Technique (2AM Method)
 
+> **Changing in CoreX-M4** (Peter, 2026-12-19). The steps below made the current prototype hair. The new base
+> is a sphere with three edge loops: (1) the skullcap edge against the skin, (2) extruded out, where the
+> strands start, (3) the top of the hair. It drops the old piece that ran from the skull out to the hair. The
+> weld points along the front/back split never move, so any front fits any back. Rules and checklist:
+> [CoreX-M4](../milestones/M4-nessa-dresses-and-climbs.md#hair-base-definition-of-done). This section gets rewritten once the
+> template is built.
+
 Hair meshes are built in Blender using a skull-cap extrusion technique (derived from the 2AM YouTube workflow):
 
 1. Start with a cube; subdivide ×3 to create a sphere
@@ -385,7 +392,7 @@ The segment is designed to tile seamlessly — top and bottom edge loops match p
 - Whether the 25% leg reduction was applied on the vertical axis only or uniformly. A uniform scale would have thinned the legs by the same 25%, which is a silhouette change rather than a proportion change
 - Exact Chaos Cloth stiffness and spring parameters per hair style category (braid, ponytail, bob, long straight)
 - Whether front hair gets any Chaos Cloth at all, or is entirely rigid
-- Whether back hair ultimately simulates via Chaos Cloth or via the authored bone chain. Chaos Cloth is the default and the chain is insurance; the decision lands in CoreX-M3, when the first hair simulation is actually built
+- Whether back hair ultimately simulates via Chaos Cloth or via the authored bone chain. Chaos Cloth is the default and the chain is insurance; the decision lands in CoreX-M4, when the first hair simulation is actually built (M3 didn't reach it)
 - Hair style loader system design — DataTable structure for back hairstyle entries (mesh, Cloth asset, display name, unlock state, preview)
 - Character creation / salon UI for hair selection
 - Whether magical girl transformation switches back hairstyle (different back hair in transformed vs civilian form)

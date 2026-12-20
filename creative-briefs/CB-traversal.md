@@ -195,7 +195,7 @@ Movement is analog. The player controls speed continuously through stick deflect
 
 ---
 
-### UC9 — Traversal While Restrained (Super Spicy)
+### UC9 — Traversal While Restrained (all tiers)
 
 **Actor:** The player
 **Goal:** Navigate with limited traversal options based on active restraints
@@ -208,8 +208,12 @@ Movement is analog. The player controls speed continuously through stick deflect
    | Restraint | Traversal locked | Traversal available |
    |-----------|-----------------|-------------------|
    | Hands bound | Climbing, swinging, hands-and-knees crawl | Walking, running (reduced balance), belly crawl, swimming (limited) |
-   | Feet bound | Running, sprinting, jumping, swimming | Walking (hobbled), hands-and-knees crawl, belly crawl |
-   | Hands + feet bound | Most modes | Minimal shuffle, belly crawl (slow) |
+   | Ankles chained | Running, sprinting, jumping, swimming | Walking (short steps), hands-and-knees crawl, belly crawl |
+   | Feet tied together | All walking, running, jumping, swimming | Hands-and-knees crawl, belly crawl |
+   | Hands bound + ankles chained | Most modes | Walking (short steps), belly crawl (slow) |
+   | Hands bound + feet tied together | Everything else | Belly crawl (slow) |
+
+   The rules are the same in every tier (Peter, 2026-12-19) and live in the base game. Each specific restraint is a clothing item in whichever tier suits it: Core, Spicy or Super Spicy.
 
 2. **Escape Artist interacts with restraints.** A restrained player can attempt to escape using the Escape Artist skill. Until escape succeeds, traversal is limited. The traversal system does not need to know about the escape attempt — it reads the current restraint state and applies the appropriate lockouts.
 

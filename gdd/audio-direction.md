@@ -126,7 +126,7 @@ AI VO is the shipped product until replacement is feasible. It is not a temporar
 - **Public disclosure:** the June report's absolute wording is corrected in the December 2026 report.
 - **Steam:** the AI-generated content disclosure in the store content survey covers the voices.
 - **Voice model terms:** the licence and the voice owner's consent must allow commercial use in a game with adult content tiers.
-- **Pipeline:** a CoreX infrastructure milestone, not M3. M3's test line ("Nessa speaks one line", #53) uses an owned human VO pack (Ovani) to prove the face pipeline.
+- **Pipeline:** starts in [CoreX-M4](../milestones/M4-nessa-dresses-and-climbs.md) with one designed voice, Nessa's, and about 20 lines (Peter, 2026-12-19). M3's test line ("Nessa speaks one line", #53) uses an owned human VO pack (Ovani) to prove the face pipeline.
 
 ### Replacement Plan
 
