@@ -114,7 +114,7 @@ Added by Peter, 2026-12-20. It was listed as out of scope the day before. How it
 - [ ] **It works across the bust range:** 0, Nessa's 0.5, and 1.
 - [ ] **Core stays covered at the furthest the jiggle can reach.** The export check that proves her underwear
       covers her also runs at that limit.
-- [ ] **Extra edge loops on the body** at the eight agreed
+- [x] **Extra edge loops on the body** at the nine agreed
       [dent positions](../gdd/character-pipeline.md#dent-positions), done in one pass before any garment is fitted.
 - [ ] **Tight straps press into her skin.** The Core underwear's straps and hip band leave a slight dent, made
       offline as a shape, not simulated in the game. See

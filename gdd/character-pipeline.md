@@ -406,15 +406,17 @@ morphs like `Bust`. Clothes can't react to it either, because cloth collides wit
 
 ##### Dent Positions
 
-Agreed with Peter, 2026-12-20. **Tight edges land on one of these positions**, and the body gets extra edge loops
-only there. A tight edge anywhere else fakes its dent with a normal map.
+Agreed with Peter, 2026-12-20; he added the bra back band the same day. **Tight edges land on one of these
+positions**, and the body gets extra edge loops only there. A tight edge anywhere else fakes its dent with a normal map.
 
-The body is too sparse for dents today. Measured on `Lesson71.blend` at Nessa's height (160 cm), `Bust` 0:
+**The loops are in: Peter cut all nine positions on 2026-12-20 (`Lesson76.blend`).** Before that, the body was too
+sparse for dents. Measured on `Lesson71.blend` at Nessa's height (160 cm), `Bust` 0:
 
 | Position | Typical face size across the edge | Dent shape made in |
 |---|---|---|
 | **Bra straps** (neckline and armhole edges) | 2.1-2.3 cm. The strap is about 1.3 cm wide | M4 |
 | **Underbust band** | 1.6 cm | M4 |
+| **Bra back band** (top edge, for a normal bra) | 2.1 cm below the edge, 2.5 cm above | Later |
 | **Hip band** | 2.6 cm | M4 |
 | **Leg openings** | 2.2 cm | M4 |
 | **Waist** | Not measured at an edge | Later |
@@ -425,20 +427,40 @@ The body is too sparse for dents today. Measured on `Lesson71.blend` at Nessa's 
 **Spacing:** about three loops per edge, 5-8 mm apart: the bottom of the dent, the garment edge, and the slight bulge
 outside it. A narrow strap can share the loop at the bottom of its dent between both edges.
 
-**Budget:** the body is 19,644 triangles. All eight positions should bring it to about 22,000 (an estimate).
-Subdividing the whole body would be about 79,000.
+**Budget:** the body went from 19,644 triangles to 21,954. Her shape, the existing vertices and their skin weights
+are unchanged. Subdividing the whole body would have been about 79,000.
 
-**Modelling checklist.** Add the loops for all eight positions in one pass, before any garment is fitted, because it
+**Modelling checklist.** Add the loops for all nine positions in one pass, before any garment is fitted, because it
 changes the vertex order that shapes depend on.
 
-- [ ] Cut loops with smoothness 0, so her shape doesn't change.
-- [ ] Follow the garment's edge, not a level ring. The hip band runs from 94.5 to 99.8 cm high.
-- [ ] End the strap loops under the underbust band, where the top hides the joins.
-- [ ] Leave the seam between `Body` and `Face` alone.
-- [ ] Afterwards, check `Bust` and `CoreRemove` at 0 and 1, the skin weights, and the `StreamCover` group across the
+- [x] Cut loops with smoothness 0, so her shape doesn't change.
+- [x] Follow the garment's edge, not a level ring. The hip band runs from 94.5 to 99.8 cm high.
+- [x] The bra back band runs round the back and sides and stops at the breasts. Its top edge is about 3.7 cm above
+      the underbust edge, which is also its bottom edge.
+- [x] The strap loops run down her back and end just below the waist. (The first plan was to end them under the
+      underbust band, but whole rows are cleaner.)
+- [x] Leave the seam between `Body` and `Face` alone.
+- [x] Afterwards, check `Bust` and `CoreRemove` at 0 and 1, the skin weights, and the `StreamCover` group across the
       new vertices.
+- [x] Limit the bone weights to 8 per vertex. 24 of the new vertices had 9 or more.
 - [ ] Export and run `validate_femalebase_fbx.py`.
 - [ ] Only then make the dent shapes.
+
+**How well the new mesh holds a dent.** A test dent (Gaussian, sigma 5 mm) was pressed along each underwear edge.
+The figures are the average share of its depth that the mesh keeps:
+
+| Edge | Before | After |
+|---|---|---|
+| **Hip band** | Not measured | 78% |
+| **Leg openings** | 64% | 78% |
+| **Straps, at the back** | 52-56% | 84-88% |
+| **Straps, over the shoulder** | 52-63% | 59-82% |
+| **Neckline and armhole at the front** | 33-65% | Little change |
+
+- **The front of the chest uses a normal map.** Its edges cross the rows diagonally, and some of those rows run
+  through the nipples, where the mesh is already dense.
+- **Lower the back of the waistband by about 7 mm** when the garment is fitted, so there is a loop on both sides of
+  its edge.
 
 ### Spawn-Time Pipeline
 
