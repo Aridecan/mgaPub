@@ -383,8 +383,7 @@ Tight straps and waistbands press into the skin a little, such as bra straps or 
 **Rules**
 
 - **One dent per position, not per garment.** Garments whose edges sit in the same place share one, like the
-  [headwear classes](#headwear-classes). Start with bra straps, underbust band and hip band. Stocking tops
-  and cuffs can follow.
+  [headwear classes](#headwear-classes). The positions are [listed below](#dent-positions).
 - **Tier dents stay in their tier.** A dent used only by Spicy or SuperSpicy items goes on that tier's body mesh,
   never in the base game.
 - **Subtle:** a few millimetres, with a slight bulge beside the strap. It has to survive the toon shading, so the
@@ -402,11 +401,44 @@ Tight straps and waistbands press into the skin a little, such as bra straps or 
 
 Methods 2 and 3 only help if the result keeps the body's vertex count and order, because a morph needs both.
 
-**Still to be tested:** whether the body has enough vertices along the strap lines for a clean groove. If not, add
-edge loops there before more garments are fitted, or draw the dent with a normal map instead.
-
 **Not planned: Chaos Flesh running in the game.** In the UE 5.8.4 source it is experimental and has no support for
 morphs like `Bust`. Clothes can't react to it either, because cloth collides with the physics asset's shapes.
+
+##### Dent Positions
+
+Agreed with Peter, 2026-12-20. **Tight edges land on one of these positions**, and the body gets extra edge loops
+only there. A tight edge anywhere else fakes its dent with a normal map.
+
+The body is too sparse for dents today. Measured on `Lesson71.blend` at Nessa's height (160 cm), `Bust` 0:
+
+| Position | Typical face size across the edge | Dent shape made in |
+|---|---|---|
+| **Bra straps** (neckline and armhole edges) | 2.1-2.3 cm. The strap is about 1.3 cm wide | M4 |
+| **Underbust band** | 1.6 cm | M4 |
+| **Hip band** | 2.6 cm | M4 |
+| **Leg openings** | 2.2 cm | M4 |
+| **Waist** | Not measured at an edge | Later |
+| **Upper thigh** (stocking tops) | 2.3 cm | Later |
+| **Ankle** | 1.9 cm | Later |
+| **Wrist** | 1.0 cm | Later |
+
+**Spacing:** about three loops per edge, 5-8 mm apart: the bottom of the dent, the garment edge, and the slight bulge
+outside it. A narrow strap can share the loop at the bottom of its dent between both edges.
+
+**Budget:** the body is 19,644 triangles. All eight positions should bring it to about 22,000 (an estimate).
+Subdividing the whole body would be about 79,000.
+
+**Modelling checklist.** Add the loops for all eight positions in one pass, before any garment is fitted, because it
+changes the vertex order that shapes depend on.
+
+- [ ] Cut loops with smoothness 0, so her shape doesn't change.
+- [ ] Follow the garment's edge, not a level ring. The hip band runs from 94.5 to 99.8 cm high.
+- [ ] End the strap loops under the underbust band, where the top hides the joins.
+- [ ] Leave the seam between `Body` and `Face` alone.
+- [ ] Afterwards, check `Bust` and `CoreRemove` at 0 and 1, the skin weights, and the `StreamCover` group across the
+      new vertices.
+- [ ] Export and run `validate_femalebase_fbx.py`.
+- [ ] Only then make the dent shapes.
 
 ### Spawn-Time Pipeline
 

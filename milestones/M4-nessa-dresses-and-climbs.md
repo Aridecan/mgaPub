@@ -114,6 +114,8 @@ Added by Peter, 2026-12-20. It was listed as out of scope the day before. How it
 - [ ] **It works across the bust range:** 0, Nessa's 0.5, and 1.
 - [ ] **Core stays covered at the furthest the jiggle can reach.** The export check that proves her underwear
       covers her also runs at that limit.
+- [ ] **Extra edge loops on the body** at the eight agreed
+      [dent positions](../gdd/character-pipeline.md#dent-positions), done in one pass before any garment is fitted.
 - [ ] **Tight straps press into her skin.** The Core underwear's straps and hip band leave a slight dent, made
       offline as a shape, not simulated in the game. See
       [Strap Dents](../gdd/character-pipeline.md#strap-dents).
@@ -215,7 +217,7 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 | **1** | First-week tests ([#63](https://github.com/Aridecan/mgaPub/issues/63)) | Split | M3 closed, UE 5.9 |
 | **2** | Hair base, then the two hairstyles ([#64](https://github.com/Aridecan/mgaPub/issues/64), [#65](https://github.com/Aridecan/mgaPub/issues/65)) | Peter models, Claude writes the export check | — |
 | **3** | Shoulder corrective bones ([#66](https://github.com/Aridecan/mgaPub/issues/66)) | Peter | — |
-| **4** | Garments ([#67](https://github.com/Aridecan/mgaPub/issues/67)) | Peter | 1, and 3 for the jacket |
+| **4** | Garments ([#67](https://github.com/Aridecan/mgaPub/issues/67)) | Peter | 1, the body's extra edge loops, and 3 for the jacket |
 | **4b** | Breast jiggle, support values per garment, then strap dents ([#72](https://github.com/Aridecan/mgaPub/issues/72)) | Split: Claude writes the C++ and the export check, Peter the Anim Blueprint and the tuning | The bare setup needs nothing; support values need one garment from 4 |
 | **5** | Wardrobe menu and layer rules ([#68](https://github.com/Aridecan/mgaPub/issues/68)) | Split: Claude writes the C++, Peter the widget | One garment from 4 |
 | **6** | High mantle and ledge hang ([#69](https://github.com/Aridecan/mgaPub/issues/69)) | Split: Claude writes the C++, Peter the editor work | 1 |
@@ -227,7 +229,8 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 Each answers a question that could change the plan:
 
 1. **Can one simple garment get from Marvelous Designer into a packaged build?** Use a fitted top, and run it
-   with a rough jiggle, because that shows early whether the two get along.
+   with a rough jiggle, because that shows early whether the two get along. If the body's extra edge loops aren't in
+   yet, treat this top as a throwaway.
 2. **Are there ledge clips we can use?** Check Epic's Game Animation Sample (owned, not downloaded).
 3. **Does stride warping look right** at a chained step length?
 4. **Can we use the voice tools?** The questions above went to bilibili
@@ -236,7 +239,8 @@ Each answers a question that could change the plan:
 ### Sequencing
 
 1. **The tests come first.**
-2. **The hair base and shoulder bones come next**, before the jacket is fitted.
+2. **The hair base, the body's extra edge loops and the shoulder bones come next.** The loops go in before any
+   garment is fitted, and the shoulder bones before the jacket.
 3. **Garments and hairstyles run beside climbing and the voice pipeline.** The first two are mostly Peter's
    time and the other two mostly Claude's.
 4. **Restraints come last**, because they touch both movement and clothes.
@@ -246,7 +250,8 @@ Each answers a question that could change the plan:
 
 M4 is bigger than M3. Cut in this order:
 
-1. The strap dents. Nothing else waits for them.
+1. The strap dents. Nothing else waits for them. Keep the extra edge loops, because adding them later means
+   redoing finished garments.
 2. Sideways movement on a ledge.
 3. The second hairstyle. The base is then less well proven.
 4. Wrists cuffed in front. Behind the back is the harder case, so keep that one.
