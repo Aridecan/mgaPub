@@ -128,6 +128,9 @@ a fresh sync of the editor shows no stale terrain sections.
       *Ignore Root Motion Z* off in the montage's GMC metadata (it is on by default), a full-body montage
       slot in `ABP_FemaleBase`, ledge detection, and a mantle clip (Epic's Game Animation Sample: owned, not
       downloaded). Watch her 0.941 mesh scale, which also scales the root motion.
+      **2026-12-20:** design approved by Peter, built on 5.8.4 before the 5.9 upgrade:
+      [TB - Mantle](../technical-briefs/TB-mantle.md). Jump is the trigger. The ledge finder is written and its
+      tests pass (pending CL 354).
 - [x] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
       **2026-12-18:** holding a direction on landing skips the standing landing clip (`bMoveHeld` in
       `ABP_FemaleBase`, pending CL 340). Accepted by Peter in the editor.
