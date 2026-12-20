@@ -4,7 +4,7 @@
 
 This brief covers the one mantle in [M3 - Nessa Moves and Speaks](../milestones/M3-nessa-moves-and-speaks.md)
 ([#50](https://github.com/Aridecan/mgaPub/issues/50)): she climbs onto a ledge in the **low mantle** band
-(120-150 cm, [TB - Parkour Metrics](TB-parkour-metrics.md)), and her hands land on the edge.
+(120-150 cm, [TB - Parkour Metrics](TB-parkour-metrics.md)), and her hand lands on the edge.
 
 Its real purpose is to find out whether Epic's Motion Warping works on our movement plugin (GMC). All the
 climbing in M4 depends on the answer.
@@ -48,6 +48,30 @@ It returns the point on the edge, the wall's direction and where she will stand,
 4. When the montage ends she returns to walking. If it is interrupted, GMC's normal update takes over
    and she stands or falls, whichever fits.
 
+### The clip
+
+`M_Neutral_Traversal_Mantle_1_0_stand_F_Lfoot`, from Epic's Game Animation Sample (chosen by Peter,
+2026-12-20). Epic uses it for ledges up to 150 cm. Measured on Epic's mannequin; multiply distances by
+0.941 for Nessa:
+
+| Time | What happens |
+|---|---|
+| 0.27 s | **Left** hand plants on the edge, about 105 cm up. The right hand never touches it |
+| 0.43 s | Left foot leaves the ground and the root starts to rise |
+| 0.70 s | Root reaches the top: 100 cm up, about level with the edge |
+| 0.70 - 1.37 s | Root moves about 56 cm forward onto the ledge |
+| 1.42 s | Epic lets movement blend back in. The clip is 2.0 s long |
+
+**Retargeted 2026-12-20** to `Mantle_Low_Stand_FB` (`FemaleBase/Anim/Traversal`) through `RTG_UEFN_To_FemaleBase`. The source pose was matched to Nessa's: arms within 0.5 degrees, and every finger segment matched by `tools/ue/match_retarget_fingers.py` in the meta repo. On her skeleton the clip climbs 102 cm and moves 121 cm forward. Her left hand sits about 5 cm higher than the mannequin's and slides 6 cm while planted; the hand IK below removes both.
+
+The hand plants while she still stands on the ground, so warping the height that early would lift her off
+her feet by 25 - 55 cm. Instead:
+
+1. **0.14 - 0.36 s:** warp distance and facing only, not height.
+2. **0.27 - 0.70 s:** hand IK holds her left hand on the real edge.
+3. **0.36 - 0.70 s:** warp the height, while the clip is lifting her anyway.
+4. **0.70 - 1.37 s:** warp the forward move to the standing point, or she overshoots a 40 cm deep ledge.
+
 ### Traps
 
 - **GMC applies root motion one frame late, as a velocity.** With an uneven frame rate the distance comes
@@ -67,7 +91,7 @@ It returns the point on the edge, the wall's direction and where she will stand,
 |---|---|
 | Download the Game Animation Sample as a separate project | Ledge finder and its tests |
 | Retarget one mantle clip to `FemaleBase` | Mantling mode, warp adapter |
-| Montage with warp windows, body slot in `ABP_FemaleBase` | Enable `MotionWarping` in `OGMMGA.uproject` (approved 2026-12-20) |
+| Montage with warp windows, body slot and left-hand IK in `ABP_FemaleBase` | Enable `MotionWarping` in `OGMMGA.uproject` (approved 2026-12-20) |
 | Jump input in `BP_NessaPawn` | Instructions for the editor steps |
 
 Files shared with CL 340 and 342 are changed only after those are submitted (planned for 2026-12-21).
@@ -75,7 +99,7 @@ Files shared with CL 340 and 342 are changed only after those are submitted (pla
 ## Done when
 
 - [x] Ledge finder tests pass (`AridG.Movement.LedgeFinder`, 2026-12-20, pending CL 354).
-- [ ] She climbs the 120 and 150 cm gym boxes with her hands on the edge.
+- [ ] She climbs the 120 and 150 cm gym boxes with her left hand on the edge.
 - [ ] The 110 and 160 cm boxes give a normal jump.
 - [ ] It holds up at a low and an uneven frame rate.
 - [ ] It works in a packaged build.
