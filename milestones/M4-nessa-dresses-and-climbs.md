@@ -207,7 +207,8 @@ Each answers a question that could change the plan:
 1. **Can one simple garment get from Marvelous Designer into a packaged build?**
 2. **Are there ledge clips we can use?** Check Epic's Game Animation Sample (owned, not downloaded).
 3. **Does stride warping look right** at a chained step length?
-4. **Can we use the voice tools?** Peter sends bilibili the questions above.
+4. **Can we use the voice tools?** The questions above went to bilibili
+   on 2026-12-19; waiting for a reply.
 
 ### Sequencing
 
