@@ -7,7 +7,8 @@ line finds its recording, and how recordings stay out of the base game. It answe
 [M3 - Nessa Moves and Speaks](../milestones/M3-nessa-moves-and-speaks.md): "Nessa speaks one line in
 game" and "Line-to-animation pairing decided".
 
-> Status 2026-12-18: **Draft for review.** The behaviour was approved by Peter on 2026-12-18, with one
+> Status 2026-12-21: **Built, and passed in packaged build 0.1.0-cxm3.131** (P4 CL 359). The behaviour was
+> approved by Peter on 2026-12-18, with one
 > requirement added: **every voice, English included, ships in its own downloadable pack.** The base
 > game contains no voice files.
 

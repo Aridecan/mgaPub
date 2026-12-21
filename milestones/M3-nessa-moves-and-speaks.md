@@ -32,10 +32,10 @@ Submit → bake → build → check → upload → post.
 
 - [ ] **Nightly terrain bake and submit** on Katana: the Mesh Partition compiled sections, in a
       numbered changelist, with watchdog restarts ([#45](https://github.com/Aridecan/mgaPub/issues/45)).
-- [ ] **The weekly schedule makes a release.** Cron runs `SCOPE=Release` with `PUBLISH` on. Today it
-      runs `Quick`, which produces nothing installable
+- [x] **The weekly schedule makes a release.** Cron runs `SCOPE=Release` with `PUBLISH` on. It used to
+      run `Quick`, which produces nothing installable
       ([#23](https://github.com/Aridecan/mgaPub/issues/23)). It starts only after that night's bake
-      has finished.
+      has finished. **2026-12-21:** the first scheduled run (0.1.0-cxm3.130) released with no hands on it.
 - [x] **Version phase set to `cxm3`** in the Jenkinsfile. The first build after the change still uses
       the old default, so pass `PHASE=cxm3` by hand once.
 - [x] **Upload to the file host:** the base, Spicy and language archives. Keep the last four weeks and
@@ -133,11 +133,11 @@ a fresh sync of the editor shows no stale terrain sections.
       **Done 2026-12-21** (CL 363), passed in packaged build 0.1.0-cxm3.133.
 - [x] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
       **2026-12-18:** holding a direction on landing skips the standing landing clip (`bMoveHeld` in
-      `ABP_FemaleBase`, pending CL 340). Accepted by Peter in the editor.
+      `ABP_FemaleBase`, CL 359). Accepted by Peter in the editor, then in packaged build 133 (2026-12-21).
 - [x] **No snap at curbs** ([#44](https://github.com/Aridecan/mgaPub/issues/44)): her body eases to
       the new height over a fraction of a second. **Smoothing only.** Placing each foot is later work.
-      **2026-12-18:** body and camera ease over 0.15 s (`FAridGStepSmoother`, pending CL 342).
-      Seen working in the editor and accepted by Peter for CoreX; the log shows steps up to 18 cm smoothed.
+      **2026-12-18:** body and camera ease over 0.15 s (`FAridGStepSmoother`, CL 361).
+      Accepted by Peter for CoreX in the editor, then in packaged build 133 (2026-12-21); the log shows steps up to 18 cm smoothed.
       Climbing stairs needs more work later, with foot placement.
 
 ### Face: Definition of Done
@@ -156,11 +156,14 @@ a fresh sync of the editor shows no stale terrain sections.
       follow a jaw bone and stayed put. Then retune the remap on this head. The Core/Spicy export
       rules apply unchanged. **2026-12-18: done.** 52 shapes on Core and Spicy (P4 CL 337), and the
       remap is tuned on this head (v3).
-- [ ] **Nessa speaks one line in game**, with voice and face started from one place so they can't
-      drift apart.
-- [ ] **Line-to-animation pairing decided** and recorded: how a `UDialogueWave` and its face animation
-      are kept together once there are hundreds of them.
-- [ ] **She blinks**, talking or not.
+- [x] **Nessa speaks one line in game**, with voice and face started from one place so they can't
+      drift apart ([#53](https://github.com/Aridecan/mgaPub/issues/53)). **2026-12-21:** passed in
+      packaged build 131 (CL 359).
+- [x] **Line-to-animation pairing decided** and recorded: how a `UDialogueWave` and its face animation
+      are kept together once there are hundreds of them. See
+      [TB - Voice Lines](../technical-briefs/TB-voice-lines.md).
+- [x] **She blinks**, talking or not. **2026-12-21:** CL 360, accepted in packaged build 133. See
+      [TB - Blinking](../technical-briefs/TB-blinking.md).
 
 **Goal 2 is done when**, in a packaged build:
 
