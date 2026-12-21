@@ -1,6 +1,6 @@
 # Material Instances — Manifest
 
-A list of authored material instances, grouped by their master from [TB-materials](../technical-briefs/TB-materials.md). Status column tracks whether the instance exists in-engine yet or is still on placeholder material.
+A list of authored material instances, grouped by their master from [TB-materials](../technical-briefs/TB-materials.md). The Status column tracks whether the instance exists in the engine yet. Palette indices are palette v3. Greybox, gym and debug instances are not listed.
 
 Naming follows the patterns in TB-materials. New instances should be added here when they are first identified, and the status updated as they are authored.
 
@@ -12,58 +12,79 @@ Shared material-function library that masters compose from. Live under `Content/
 
 | Function | Inputs | Outputs | Purpose | Status |
 |---|---|---|---|---|
-| `MF_UVsToParameters` | `PrimaryTexture`, `SARETexture`, `MOHWTexture`, `DefinitionTexture` (all Texture2D, with placeholder fallback textures: opaque-red `1,0,0,1` for Primary, transparent-black `0,0,0,0` for the rest); `MaxIndex` (scalar, default 30) | Primary: `Color1Index`, `Color2Index`, `Mix`, `Alpha` (palette indices clamped via `Round(channel × MaxIndex)` to `[1, MaxIndex]`); SARE: `SSS`, `AO`, `Roughness`, `EmissionBoost`; MOHW: `Metallic`, `OutlineWeight`, `Highlight`, `Wetness`; Definition: line value(s) | The single texture-sampling function. Samples Primary / SARE / MOHW on UV0 and Definition on UV1, then exposes every channel as a named scalar output. `MaxIndex` lets each master declare its zone count so simple masters (Ground = 2) avoid exposing 30 unused slot params. Replaces the earlier single-texture `MF_UVsToColorIndex` function. | Authoring |
-| `MF_SelectColorFromPalette` | `PaletteIndex` (scalar, 1-indexed) | Selected colour (Vector3 RGB) | Converts a 1-indexed palette slot (1..99) into UV coordinates over a 16×7 palette grid texture and samples the colour. Used twice per master (once each for Color 1 and Color 2 lookups), with the two outputs feeding a Lerp driven by `MF_UVsToParameters`'s Mix output. | Authoring |
-| `MF_UVsToParameters_UV` | same as `MF_UVsToParameters` plus a `UV` (Vector2) override | same as `MF_UVsToParameters` | Variant that takes an explicit UV input — for special cases like tri-planar `M_Master_Ground` that don't sample on UV0. | Needed |
+| `MF_UVToParameters` | Primary, SARE, MOHW and Definition textures (the Definition pin is named **Inline Texture**), with flat-colour fallback textures; zone count (the pin is named **Index Range**, called `MaxIndex` in the docs, default 30) | Primary: Color 1 Index, Color 2 Index, Mix, Alpha (indices are `Round(channel × MaxIndex)`, clamped to `[1, MaxIndex]`); SARE: subsurface, AO, Roughness, Emission Boost; MOHW: Metallic, Outline Weight Modulator, Highlight band intensity, Wetness Mask; Definition: line value | The single texture-sampling function. Samples Primary / SARE / MOHW on UV0 and Definition on UV1, then exposes every channel as a named output. Simple masters can use a lower zone count (Ground = 2). | Built |
+| `MF_SelectColorFromPalette` | Palette index (scalar, 1-indexed) | Selected colour (RGB) | Converts a palette index (1–144) into UV coordinates on the 16×9 palette texture and samples the colour. The grid size is read from the texture (Texture Size ÷ 100 px per swatch), and the index is clamped to it. | Built |
+| `MF_ColorSelector` | Color index | Selected colour | Wraps `MF_SelectColorFromPalette`. Masters use it once each for Color 1 and Color 2, then blend the two results by Mix. | Built |
+| `MF_EyeEllipseDistance`, `MF_EyeDisc` | See [TB-materials](../technical-briefs/TB-materials.md#m_master_eye--procedural-iris-spec-2026-11-28) | Ellipse distance / antialiased disc | Shapes for the procedural eye in `M_Master_Eye`. | Built |
+| `MF_UVToParameters_UV` | Same as `MF_UVToParameters`, plus a `UV` (Vector2) override | Same as `MF_UVToParameters` | Variant with an explicit UV input, for cases such as tri-planar ground that don't sample on UV0. | Needed |
 
 ---
 
-## `M_Master_Decal` — Lane markings
+## Characters
 
-Flat decal-domain materials projected onto road meshes. Cel banding off (dirt-style decal). Colour drawn from palette.
+Live next to their meshes, in `Content/MGA/Characters/FemaleBase/`. Texture sets and zones: [Art Direction](../gdd/art-direction.md#character-zone-allocation).
 
-| Instance | Use | Status |
-|---|---|---|
-| `MI_RoadMark_YellowSolid` | Single solid yellow lane line | Needed |
-| `MI_RoadMark_YellowBroken` | Single broken/dashed yellow lane line | Needed |
-| `MI_RoadMark_YellowDouble` | Double solid yellow lane line | Needed |
-| `MI_RoadMark_WhiteSolid` | Single solid white lane line | Needed |
-| `MI_RoadMark_WhiteBroken` | Single broken/dashed white lane line | Needed |
+| Instance | Master | Use | Status |
+|---|---|---|---|
+| `MI_FemaleBase_Body` | `M_Master_Character` | Body skin | Built |
+| `MI_FemaleBase_Body_Spicy` | `M_Master_Character` | Body skin, Spicy tier (lives in the Spicy plugin) | Built |
+| `MI_FemaleBase_Face` | `M_Master_Character` | Face | Built |
+| `MI_FemaleBase_EyeShadow` | `M_Master_CharacterTranslucent` | Translucent band over the eye | Built |
+| `MI_FemaleBase_Eye` | `M_Master_Eye` | Eyes | Built |
+| `MI_HairLong001` | `M_Master_Hair` | Long hair, front and back | Built |
+
+---
+
+## `M_Outline` — Inverse-hull outlines
+
+Assigned as per-slot Overlay Materials. Live in `Content/MGA/Materials/`.
+
+| Instance | Use | Width | Status |
+|---|---|---|---|
+| `MI_Outline_Character` | Body | 2 mm | Built |
+| `MI_Outline_Face` | Face; masked off on the lips and mouth | 2 mm | Built |
+| `MI_Outline_Hair` | Hair | 1 mm | Built |
 
 ---
 
 ## `M_Master_Ground` — Road and sidewalk surfaces
 
-Non-cel, no inverse hull. Multi-layer vertex blend + tri-planar fallback for slopes.
+Non-cel, no inverse hull. Live in `Content/MGA/Materials/Instances/Road/`. All currently use a flat-colour Primary texture, so each is a single palette colour.
 
-| Instance | Use | Palette slot(s) | Replaces | Status |
-|---|---|---|---|---|
-| `MI_Ground_Asphalt_Road` | Standard road mid-segment surface | C1=85 (0.251 grey, ≈ asphalt) | `GreyboxMat` | Placeholder |
-| `MI_Ground_Asphalt_Intersection` | Intersection surface (allows future divergence — worn paint, oil staining, different wear pattern) | C1=85 | `GreyboxMat` | Placeholder |
-| `MI_Ground_Sidewalk_Primary` | Standard sidewalk slab | C1=85 | `GreyboxMat` | Placeholder |
-| `MI_Ground_Sidewalk_Corner` | Sidewalk corner mesh (wraps intersection corners) | C1=85 | `GreyboxMat` | Placeholder |
-| `MI_Ground_Sidewalk_CurbCut` | Curb-cut ramp surface (wheelchair / driveway access) | C1=85 | `GreyboxMat` | Placeholder |
+**Keep these names.** They predate the `MI_Ground_*` pattern in TB-materials, but the road bake uses them as material slot names, and renaming them would break re-imports.
 
----
-
-## `M_Master_Architecture` — Road infrastructure (vertical surfaces)
-
-Cel-shaded; tri-planar fallback for large vertical slabs.
-
-| Instance | Use | Palette slot(s) | Replaces | Status |
-|---|---|---|---|---|
-| `MI_RoadInfra_Abutment` | Road abutment — vertical retaining / end wall structure | C1=86 (0.122 near-black grey; visually plausible concrete) | `GreyboxMat2` | Placeholder |
-
----
-
-## Greybox legend
-
-Placeholder materials currently in scene that this manifest is replacing:
-
-| Greybox | Source value | Closest palette slot | Replaced by |
+| Instance | Use | Color 1 index | Status |
 |---|---|---|---|
-| `GreyboxMat` | 0.1927 (49/255) flat grey | Slot 85 (0.251) | `MI_Ground_Asphalt_Road`, `MI_Ground_Asphalt_Intersection`, `MI_Ground_Sidewalk_Primary`, `MI_Ground_Sidewalk_Corner`, `MI_Ground_Sidewalk_CurbCut` |
-| `GreyboxMat2` | 0.0588 (15/255) flat grey | Slot 86 (0.122) chosen for visual fit; slot 87 (0.0) is numerically equivalent | `MI_RoadInfra_Abutment` |
+| `MI_Road` | Standard road surface | 103 | Built, flat colour |
+| `MI_Road_Intersection` | Intersection surface (can diverge later: worn paint, oil stains) | 103 | Built, flat colour |
+| `MI_Road_Greybox` | Greybox road surface | 102 | Built, flat colour |
+| `MI_Curb` | Curb | 103 | Built, flat colour |
+| `MI_Sidewalk` | Standard sidewalk slab | 101 | Built, flat colour |
+| `MI_Sidewalk_Corner` | Sidewalk corner mesh | 101 | Built, flat colour |
+| `MI_Sidewalk_Curb_Cut` | Curb-cut ramp (wheelchair / driveway access) | 101 | Built, flat colour |
+| `MI_Road_Abuttment` | Road abutment: vertical retaining / end wall. On the Ground master for now; vertical surfaces belong on `M_Master_Architecture` once that is built | 101 | Built, flat colour |
+
+---
+
+## `M_MasterRoadLine` — Lane markings
+
+A dedicated master for lane lines. The colour comes from the palette, through `LineColorIndex`. Live in `Content/MGA/Materials/Instances/Road/`.
+
+| Instance | Use | Line colour index | Status |
+|---|---|---|---|
+| `MI_RoadLine_White` | Solid white lane line | 97 | Built |
+| `MI_RoadLine_WhiteBroken` | Broken white lane line | 97 | Built |
+| `MI_RoadLine_Yellow` | Solid yellow lane line | 20 | Built |
+| Broken yellow | Broken yellow lane line | 20 | Needed |
+| Double yellow | Double solid yellow lane line | 20 | Needed |
+
+---
+
+## Landscape
+
+| Instance | Master | Use | Status |
+|---|---|---|---|
+| `MI_MeshLandscape` | `M_MeshLandscape` | City terrain: grass (38) and dirt (34) | Built |
 
 ---
 

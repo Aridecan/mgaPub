@@ -23,19 +23,19 @@ Lighting uses a 2-tone cel shader. Diffuse contribution from the primary light s
 | Lit | The character's intended read colour under primary light |
 | Shadow | The cooler/darker step where the primary light fails to reach the surface |
 
-The split is determined by the angle between the surface normal and the primary light direction, against a single threshold per material. The threshold is tunable per material to allow different materials (skin, fabric, metal) to respond differently to the same light, but the rendered output is always two tones — not three, not four.
+The split is determined by the angle between the surface normal and the primary light direction, against a single threshold. The threshold is set per master material, through its Toon Profile, so that skin, fabric and metal can respond differently to the same light, but the rendered output is always two tones — not three, not four.
 
 **Why two and not four.** A 2-band shader makes the shadow shape the *only* meaningful sculpting variable, which is exactly the variable an artist wants to control deliberately. Adding additional bands introduces extra thresholds that compound across geometry in ways that don't always cooperate with the shape language. The 2-band model is the de facto standard for modern stylised cel-shaded titles (*Genshin Impact*, *Honkai*, *Persona*, *Guilty Gear Strive*) for exactly this reason; 3+ band approaches read closer to hand-painted 2D cel work, which doesn't fit a real-time PBR-meets-cel pipeline.
 
 ### Specular highlight — separate pass
 
-Specular contribution is handled outside the diffuse banding as its own pass. A stepped specular evaluates the half-vector against the surface normal and emits a flat anime-style highlight — typically one bright zone, optionally a second falloff zone, with a hard edge. The specular intensity is driven by MOHW.B (highlight band intensity) per [material instance](#material-instance-parameters). Specular threshold is tunable per material.
+Specular contribution is handled outside the diffuse banding, with its own ramp. A stepped specular evaluates the half-vector against the surface normal and emits a flat anime-style highlight — typically one bright zone, optionally a second falloff zone, with a hard edge. The specular intensity is driven by MOHW.B (highlight band intensity) per [material instance](#material-instance-parameters). The specular threshold is set per master, in the Toon Profile.
 
 This separation lets a character's diffuse shadow be sculpted independently of their highlight placement — the highlight follows the light direction; the shadow follows the surface curvature; they don't compete for the same threshold.
 
-### Rim light — separate pass
+### Rim light — separate pass *(not built yet)*
 
-A fresnel-based rim light is layered on as a third pass — a stepped anime-style rim that emphasises the silhouette against the background. Rim intensity, colour, and threshold are tunable per material. The rim and the inverse-hull outline serve different purposes: the outline is a hard silhouette read; the rim is a lighting cue that gives the form volume against its environment.
+A fresnel-based rim light is the planned third pass — a stepped anime-style rim that emphasises the silhouette against the background. Rim intensity, colour, and threshold are tunable per material. The rim and the inverse-hull outline serve different purposes: the outline is a hard silhouette read; the rim is a lighting cue that gives the form volume against its environment.
 
 ### Summary
 
@@ -43,23 +43,39 @@ The full lighting stack at a glance:
 
 | Pass | Contribution | Threshold count | Tunable |
 |------|--------------|-----------------|---------|
-| Diffuse (2-tone band) | Lit / Shadow | 1 | Per material |
-| Specular highlight | Stepped anime highlight | 1 (optionally 2 for falloff) | Per material |
-| Rim light | Stepped fresnel rim | 1 | Per material |
-| Inverse-hull outline | Silhouette stroke | n/a | Per master (Architecture / Character / etc.) |
+| Diffuse (2-tone band) | Lit / Shadow | 1 | Per master (Toon Profile) |
+| Specular highlight | Stepped anime highlight | 1 (optionally 2 for falloff) | Per master (Toon Profile); intensity per pixel (MOHW.B) |
+| Rim light *(not built yet)* | Stepped fresnel rim | 1 | Per material |
+| Inverse-hull outline | Silhouette stroke | n/a | Per outline instance, assigned per material slot |
 
-### Implementation — UE 5.8 Toon BSDF (Substrate) *(target; migrating off the hand-built passes)*
+### Implementation — UE 5.8 Toon BSDF (Substrate)
 
-The passes above define the **look**. As of **UE 5.8**, the **implementation** moves to native Substrate nodes, replacing the hand-built shading network. The material is structured **front-end / back-end**:
+The passes above define the **look**. The **implementation** uses native Substrate nodes, built for the character, hair and eye masters. Each material has a **front-end** and a **back-end**:
 
-- **Front-end (unchanged) — base colour.** The palette / Primary-texture selection: `MF_UVsToParameters` + `MF_SelectColorFromPalette` resolve the zone selectors and mix into the surface base colour, and unpack the SARE / MOHW / Definition parameters. (See [Colour Palette](#colour-palette).)
-- **Back-end → Toon BSDF.** The new **Substrate Toon BSDF** node replaces the custom cel network. The 2-tone diffuse band (and, pending confirmation, the stepped specular and rim) are configured by a **Toon Profile asset** bound to the BSDF, rather than three separate hand-built passes. The front-end base colour and channel params feed the BSDF's inputs.
-- **Emission → Unlit BSDF.** The emission boost (SARE.A) is carried by a **Substrate Unlit BSDF** node.
-- **Combine.** The Toon BSDF and the Unlit BSDF are summed via a **Substrate Add** node for the final output.
-- **Outline unchanged.** The inverse-hull outline stays a separate **geometry** pass — not part of the BSDF back-end.
-- **Scope.** Cel masters only (Character, Hair, Eye, Cloth, Architecture, Foliage, Decal-when-toggled). The **non-cel** masters — **Ground, Water, Glass** — keep their existing Substrate BSDFs and do **not** use the Toon BSDF.
+- **Front-end — base colour.** `MF_UVToParameters` + `MF_SelectColorFromPalette` resolve the Primary texture's zone selectors into the surface base colour, and unpack the SARE / MOHW / Definition parameters. (See [Colour Palette](#colour-palette).)
+- **Back-end — Toon BSDF.** The **Substrate Toon BSDF** does the cel shading. A bound **Toon Profile** asset (`TP_<Family>`, today `TP_Character`) holds the diffuse and specular ramps.
+- **Emission.** The emission boost (SARE.A) goes straight into the Toon BSDF's own EmissiveColor pin. No separate Unlit BSDF is needed.
+- **Outline.** The inverse hull is a separate overlay draw, not part of the BSDF. See [Outlines](#outlines).
+- **Scope.** Cel masters only (Character, Hair, Eye, Cloth, Architecture, Foliage, Decal when toggled). The **non-cel** masters (**Ground, Water, Glass**) do not use the Toon BSDF.
 
-**To confirm in-editor at 5.8 adoption:** whether the Toon Profile subsumes all of diffuse-band / specular / rim (likely) or only the diffuse band; the exact mapping of SARE (SSS/AO/Roughness) and MOHW (Metallic/Outline-weight/Highlight/Wetness) onto Toon BSDF inputs vs. Toon Profile settings; Toon Profile asset naming (proposal `TP_<Family>` — `TP_Character`, `TP_Cloth`, …); whether the Toon BSDF exposes a **Normal** input (normal maps are an open item — likely skipped on organic meshes, kept for cloth / hard-surface); and whether the Toon BSDF's lit/shadow decision can be **overridden or fed** by a face shadow map (SDF-style threshold map for face shadow shapes such as the Rembrandt triangle) — if the Toon Profile computes the band internally with no way in, faces may need their own material path.
+**Limits compared with the look target:**
+
+- **Thresholds are per master, not per instance.** The Toon Profile is set on the master material, and instances cannot swap it. A surface that needs different ramps needs its own master and profile.
+- **Rim light is not built yet.**
+- **Still open:** whether the lit/shadow decision can be fed by a face shadow map (an SDF-style threshold map for face shadow shapes such as the Rembrandt triangle). If it can't, faces may need their own material path.
+
+The channel-by-channel mapping is in [TB-materials](../technical-briefs/TB-materials.md#shading-backend--ue-58-toon-bsdf).
+
+**Sun and shade balance** *(2026-12-19, P4 CL 348)*. Direct sun on the original ramp (lit 1.0) washed skin and hair out to white. The values that fixed it:
+
+| Setting | Value |
+|---------|-------|
+| `TP_Character` diffuse ramp, lit | 0.25 |
+| `TP_Character` diffuse ramp, shadow | 0.1125 / 0.075 / 0.08 (warm) |
+| City Sky Light intensity | 2 |
+| City Sky Light colour | `FFF9F2` (slightly warm) |
+
+The ramp sets brightness in direct sun; the Sky Light sets it in shade.
 
 ---
 
@@ -142,7 +158,7 @@ The 30 Color 1 slots and 30 Color 2 slots define the colour vocabulary available
 
 **Soft shade on character skin (Primary.A).** *Decided by Peter 2026-11-20.* Painted shadows and highlights are soft (feathered), and R/G zones cannot carry softness, so they ride Primary.A on the opaque character master: **0.5 = neutral**, values below lerp toward the instance's shadow colour by `(0.5 − A) × 2`, values above toward its highlight colour by `(A − 0.5) × 2`. It is kept apart from B so blush and shadow can overlap (they do, under the eyes). An instance switch ignores A entirely, so the painted shading can be turned off and the cel shader's own lighting decide where shadows fall.
 
-The R and G channels divide the mesh surface into up to N independently addressable colour zones each, where **N is the master's `MaxIndex`** parameter (default 30, set per-master to match the texture's authored zone count). Selector math is `Round(channel × MaxIndex)` clamped to `[1, MaxIndex]`, so R and G must be authored in `1/N` steps — e.g. R ∈ {1/2, 2/2} for a 2-zone master, R ∈ {1/30, …, 30/30} for a 30-zone master. The B channel blends between the two selected palette entries, allowing two-tone materials: a fabric with warp and weft colours, skin with a blush layer, hair with a highlight band. Changing the look of any zone is a material instance parameter edit, not a texture repaint.
+The R and G channels divide the mesh surface into up to N independently addressable colour zones each, where **N is the master's `MaxIndex`** parameter (default 30; it must match the N the texture was authored with). Selector math is `Round(channel × MaxIndex)` clamped to `[1, MaxIndex]`, so R and G must be authored in `1/N` steps — e.g. R ∈ {1/2, 2/2} for a 2-zone master, R ∈ {1/30, …, 30/30} for a 30-zone master. The B channel blends between the two selected palette entries, allowing two-tone materials: a fabric with warp and weft colours, skin with a blush layer, hair with a highlight band. Changing the look of any zone is a material instance parameter edit, not a texture repaint.
 
 **Alpha and blend mode.** The A channel only does something under a translucent master. In UE, translucency is a property of the material's **blend mode**, not of the texture values: a Translucent material renders every pixel it covers in the translucent pass (depth sorting, no depth write, reduced AO / SSR / contact shadows) even where A = 1.0. An Opaque material ignores A, and a Masked material clips it to all-or-nothing. So a mesh that needs a partially transparent region keeps that region on **its own material slot**: the main surface uses the opaque master (A authored as 1.0 and ignored), and the region's faces use the translucent counterpart, which reads A from the **same Primary texture**. Example: the face's eye shadow — 28 faces over the eye, black at A = 0.5 — is a second slot on the face mesh, while the rest of the face stays opaque. See [TB-materials](../technical-briefs/TB-materials.md#opaque-and-translucent-pairs).
 
@@ -157,7 +173,7 @@ A second texture carries surface property data in packed channels (acronym from 
 | **B** | **R**oughness |
 | **A** | **E**mission boost |
 
-This texture is authored once per mesh and does not change with colour variations. Subsurface scattering on the R channel is the primary driver of skin warmth and the soft look of flesh in lit areas.
+This texture is authored once per mesh and does not change with colour variations.
 
 **On the cel masters, R and G have no direct input.** The Substrate Toon BSDF has no subsurface or AO pin. Skin warmth comes instead from the warm diffuse ramp in the `TP_Character` Toon Profile and the instance's Shadow Color. AO goes to the material output's Ambient Occlusion pin if one is wired; the FemaleBase AO plane is flat 1.0 until a bake exists. Roughness and Emission (B, A) feed the BSDF directly. See [TB-materials](../technical-briefs/TB-materials.md).
 
@@ -168,7 +184,7 @@ A third texture carries additional surface and rendering parameters that don't f
 | Channel | Role |
 |---------|------|
 | **R** | **M**etallic |
-| **G** | **O**utline weight modulator (per-pixel inverse-hull thickness multiplier) |
+| **G** | **O**utline mask: 1 = outline drawn, 0 = no outline here |
 | **B** | **H**ighlight band intensity (anisotropic-style highlight strength on hair, metal, glossy surfaces) |
 | **A** | **W**etness mask (drives wet-surface roughness blend for rain / puddle states) |
 
@@ -178,7 +194,7 @@ The MOHW is authored on the same UV layout as the Primary and SARE (UV0). Like t
 
 - **R (Metallic):** Paint solid regions at exactly 0 (dielectric) or exactly 1 (pure metal). Intermediate values are permitted only at transition pixels — chipped paint over bare metal, tarnish/oxidation gradients, mipmap-filtered edges. Do not author large areas at intermediate values; the result is physically meaningless and reads muddy.
 - **B (Highlight band intensity):** Continuous 0–1. This is the correct channel for stylised "shiny but not metal" effects (varnished wood, polished plastic, wet skin) — do not abuse Metallic for these.
-- **G (Outline weight modulator):** Continuous 0–1, multiplied against the master's base outline weight.
+- **G (Outline mask):** Paint 1 where the outline should draw and 0 where it should not. The outline material uses it as an opacity mask, so it switches the line on or off; thickness comes from the outline instance's `Width`. The face has G = 0 on the lips, mouth line and mouth interior.
 - **A (Wetness mask):** Continuous 0–1, drives the wet-surface roughness blend.
 
 ### Definition Texture — In-Line Detail
@@ -191,11 +207,21 @@ Because beta UV is independent, definition lines can be positioned and scaled se
 
 ### Character Zone Allocation
 
-Characters are split into **two skeletal meshes — head and body** — on the one MetaHuman skeleton, the head following the body via Leader Pose. Each mesh has its own material and its own texture set, and so its own `MaxIndex` budget of up to 30 zones. The split keeps facial features (lips, eyes, brows) from competing with the body for zones.
+A character's body, face and eyes are **one skeletal mesh** on the MetaHuman skeleton, split into **material slots**. The body and face slots each have their own material instance and texture set, and so their own budget of up to 30 zones. The split keeps facial features (lips, eyes, brows) from competing with the body for zones. Hair pieces are separate skeletal meshes. *(This replaces the earlier plan for separate head and body meshes. Outlines can be set per slot, so they don't need the mesh split either.)*
+
+| Slot | Instance (FemaleBase) | Textures |
+|------|-----------------------|----------|
+| Body skin | `MI_FemaleBase_Body` | Body Primary, SARE, MOHW, Definition |
+| Face | `MI_FemaleBase_Face` | Face Primary, SARE, MOHW, Definition |
+| Eye shadow (translucent) | `MI_FemaleBase_EyeShadow` | Shares the face textures |
+| Eyes | `MI_FemaleBase_Eye` | None: procedural, coloured by palette index |
+| Hair (separate meshes, front and back) | `MI_HairLong001` | Hair Primary, SARE, MOHW, Definition |
+
+**Core and Spicy.** The Spicy tier has its own body mesh, its own body instance (`MI_FemaleBase_Body_Spicy`) and its own body **Primary**. SARE, MOHW and Definition are shared with Core, and are always built from Core data. The Spicy files live only in the Spicy plugin, and base content never references them. See [Asset Overrides](content-and-dlc.md#asset-overrides-tier-substitution).
 
 A zone is one R value, which selects one Color 1 slot, and its paired G value, which selects one Color 2 slot. Each zone therefore costs one slot from **each** array, and gives two colours joined by the B mix.
 
-**Head mesh**
+**Face slot**
 
 | Zone | Use | Color 1 / Color 2 / B |
 |------|-----|-----------------------|
@@ -213,26 +239,26 @@ A zone is one R value, which selects one Color 1 slot, and its paired G value, w
 
 Soft shading on Primary.A: EyeCreaseShadow, UnderEyeShadow (shadow); NoseShine (highlight). **NoseTip is a line → Definition**, authored darker/heavier than the body lines (it is the face's most evident interior line); it is not the nose highlight. **The skull cap is a face zone, not a hair-material slot.** That supersedes the earlier plan for the cap to sit on `M_Master_Hair`. The hair strands themselves keep their own slot. The eye-shadow slot is the translucent pair. *(FemaleBase, 2026-11-20.)*
 
-**Body mesh**
+**Body slot**
 
 | Zone | Use | Color 1 / Color 2 / B |
 |------|-----|-----------------------|
 | Base | Skin | C1 = skin, C2 = blush, B = blush (BackBlush) |
 | FingerNailBed · FingerNailLunula | All ten fingernails | One zone each; B free for the free edge |
 | ToeNailBed · ToeNailLunula | All ten toenails | As fingernails |
-| Explicit | ExplicitNipples + ExplicitVagina | **Spicy Primary only**; in Core those texels fall through to Base. A **soft zone**: C1 = the skin index, C2 = areola (97–99), B = the painted feathering. Set on the Spicy instance only |
+| Explicit | ExplicitNipples + ExplicitVagina | **Spicy Primary only**; in Core those texels fall through to Base. A **soft zone**: C1 = the skin index, C2 = the areola set (138–140) or the inner-lip pink (137, the current setting), B = the painted feathering. Set on the Spicy instance only |
 
 Zone numbers: 1 Base, 2 ToeNailBed, 3 ToeNailLunula, 4 FingerNailBed, 5 FingerNailLunula, 6 Explicit. 5 zones in Core, 6 in Spicy. Soft shading on Primary.A: the ten `*Shadow` layers (shadow) and UpperBodyHighlights + KneeFrontHighlight (highlight). The `*Line` layers go to the **Definition** texture. *(FemaleBase, 2026-11-20.)*
 
 **Nails.** There is one zone per nail *group*, not per nail. *Revised 2026-11-20 (Peter):* bed and lunula are separate zones, which leaves B free to ramp to the free edge. A bare nail uses the bed / free-edge pair. A painted nail sets C1 and C2 to the same polish index, so the B blend does nothing. A French manicure keeps C2 at free-edge white. The tip shape is authored once, in B. Per-nail colour is out of scope. If it is ever needed, the nails move to their own material slot with their own zone budget, so the nail faces stay in their own UV island to keep that split possible.
 
-**`MaxIndex`.** Once a mesh's zone count is final, set its master's `MaxIndex` to that count, and author R and G in exact `1/N` steps for that N.
+**`MaxIndex`.** Character textures keep `MaxIndex` at **30**, whatever their zone count, and R and G are authored in exact `1/30` steps. Adding a zone then never changes the encoding of the existing ones. The material's `MaxIndex` and the packing script's must always match, or every zone selects the wrong slot.
 
 #### Head–Body Seam
 
 The seam is at the neck. Under cel shading, any discontinuity at the seam steps the 2-tone band visibly, so the seam must be invisible in the bare-neck state, not just hidden under collars:
 
-- **Geometry:** the seam vertices (about 20) are copies of each other on both meshes. They share the same position relative to the rig, the same normals, and the same skin weights.
+- **Geometry:** the seam vertices (about 20) are copies of each other on both sides. They share the same position relative to the rig, the same normals, and the same skin weights.
 - **Colour:** both material instances use identical palette indices for the skin zones, including the blush pairing. They are set from one per-character colour definition, not edited by hand on each instance.
 - **Textures:** both sides of the seam have matching texel density, continuous SARE values (SSS and AO), and the same Definition-texture line weight across the boundary.
 
@@ -240,14 +266,23 @@ The seam is at the neck. Under cel shading, any discontinuity at the seam steps 
 
 ## Outlines
 
-Character and object silhouettes use the **inverse hull** technique: a second render of the mesh at a slightly increased scale, with inverted normals, drawn in the outline colour. The front faces of the hull are culled; only the rim beyond the original silhouette is visible.
+Character and object silhouettes use the **inverse hull** technique: a second draw of the mesh, pushed outward along its normals and drawn in the outline colour. The front faces of the hull are masked out; only the rim beyond the original silhouette is visible.
 
 **Why inverse hull over post-process edge detection:**
 Post-processing approaches for outlines (Sobel edge detection, depth/normal edge passes) introduce overhead that scales with resolution and scene complexity. Inverse hull is a geometry solution — its cost is proportional to mesh complexity, predictable, and keeps the outline entirely within the render pass. Post-processing is not used for outlines.
 
 Interior lines — anatomy, clothing folds, seam detail — are handled by the definition texture and beta UV, not by any outline pass. The combination of inverse hull silhouette and definition texture interior lines produces the full anime line aesthetic without post-process cost.
 
-**Outline colour and weight** are material parameters, allowing different outline treatments per character, costume, or environmental asset class.
+**Implementation** *(2026-12-19, P4 CL 348).* `M_Outline` is an unlit, masked material, assigned as a **per-slot Overlay Material** on the skeletal mesh asset. It needs no duplicate geometry. The mesh-wide Overlay Material stays **empty**, because a slot with no overlay of its own falls back to it.
+
+| Slot | Outline instance | Width |
+|------|------------------|-------|
+| Body skin | `MI_Outline_Character` | 2 mm |
+| Face | `MI_Outline_Face` (reads the face MOHW, so no line on the lips or mouth) | 2 mm |
+| Hair | `MI_Outline_Hair` | 1 mm |
+| Eyes, eye shadow | none | — |
+
+The width is a world-space distance, so the line gets thinner on screen as the character moves away. **Colour and width** are instance parameters, allowing different outline treatments per character, costume, or environmental asset class.
 
 ---
 
@@ -255,7 +290,9 @@ Interior lines — anatomy, clothing folds, seam detail — are handled by the d
 
 | Asset type | Textures | Notes |
 |------------|----------|-------|
-| Character mesh | Primary (RGBA) + SARE (RGBA) + MOHW (RGBA) + Definition (beta UV) | 4 textures per mesh; colour via material instance |
+| Character body, face, hair | Primary (RGBA) + SARE (RGBA) + MOHW (RGBA) + Definition (beta UV) | 4 textures each; colour via material instance |
+| Character eyes | None | Procedural; colour via palette indices |
+| Spicy body | Primary only | Shares the Core SARE, MOHW and Definition |
 | Costume variant | Material instance only | No additional texture if zones match existing mesh |
 | Environment asset | Primary + SARE + MOHW; Definition where needed | Same system; fewer colour zones typically required |
 
@@ -296,8 +333,10 @@ The anime/manga aesthetic is achieved at the material and shader layer, not the 
 
 ## Open Items
 
-- Inverse hull weight / scaling values — to be calibrated during shader development
-- Whether the diffuse shadow-band, specular, and rim thresholds are globally uniform or exposed as per-material parameters (lean: per-material — the whole point of the separate-pass model is independent control)
+- Outline widths for costumes and environment assets (character widths are set, see [Outlines](#outlines))
+- ~~Diffuse and specular thresholds: global or per material~~ — RESOLVED: per master, through the Toon Profile
+- Rim light: not built yet
+- Face shadow map: whether the Toon BSDF can take one
 - Signature colour assignments — partially established through character identity; to be formally locked into the palette
 - ~~Environment palette usage~~ — RESOLVED: ground (`M_Master_Ground`) uses the full palette to enable debug-bounds visualisation; environmental discipline is editorial. See [TB-materials](../technical-briefs/TB-materials.md).
-- Whether the definition texture uses a fixed line colour or samples from the palette
+- ~~Definition line colour~~ — RESOLVED: the `Line Color` instance parameter on `M_Master_Character`

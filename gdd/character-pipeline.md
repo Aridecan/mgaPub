@@ -148,12 +148,12 @@ The foot is flattened, so the bind pose will be flat by construction. What remai
      contaminates an automated boundary count, and match them before bridging. Poles and triangles
      at the neck are high-deformation geometry that is permanently on camera.
    - **Two skin materials meet at that seam.** `Body` carries `Skin`, `Face` carries `[p]Skin`
-     plus seven more. Joined, that is 10 material slots and 10 draw calls per character, with the
-     material boundary at the neck. Consolidate the two skin materials unless the split is
-     deliberate, and drop `Reference Transparent Eye Shadow`, which reads as reference-only.
-   - Whether `Eyes`, `Teeth` and `Tongue` join at all is a separate decision. MetaHuman keeps them
-     as separate meshes; eyes in particular are often held out so their shader does not inflate the
-     body mesh's slot count.
+     plus seven more. **The split is deliberate; keep it.** Body and face have
+     separate texture sets so that each gets its own 30 colour zones. The other face materials are
+     zones in the face textures, not slots. The mesh ships with four slots: body skin, face, eyes
+     and translucent eye shadow. See [Art Direction](art-direction.md#character-zone-allocation).
+   - **Eyes, teeth and tongue are part of the same skeletal mesh.** The eyes have their own slot,
+     because their material is procedural. The teeth and tongue are zones in the face textures.
 4. **Author the breast shape key last.** Blender cannot apply a modifier to a mesh carrying shape
    keys, so step 2 becomes impossible once the morph exists.
 5. **Move the mesh so the sole sits at Z = 0 before export.** UE skeletal meshes conventionally

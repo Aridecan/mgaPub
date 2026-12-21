@@ -12,6 +12,8 @@ All masters live under `Content/MGA/Materials/Master/`. All instances live next 
 
 ## Master Materials
 
+**Build status (2026-12-20).** Built: Character, CharacterTranslucent, Hair, Eye, Ground. **Empty placeholder assets:** Cloth, Architecture, Foliage, Water, Decal. **No asset yet:** Glass. The table below is the spec for all of them.
+
 | Master | Cel | Outline | Palette | Textures | Special features | Used for |
 |--------|:---:|:---:|:---:|:---:|---|---|
 | `M_Master_Character` | ✓ | ✓ | ✓ | Pri+SARE+MOHW+Def | Subsurface scattering on SARE.R; blush via Primary B-mix; soft shadow/highlight via signed Primary.A (shadow + highlight colours are instance parameters, with a switch to ignore A so UE lighting alone decides); preview-only debug colour switch | Female body skin, NPC skin |
@@ -38,7 +40,11 @@ Current pair: `M_Master_Character` + `M_Master_CharacterTranslucent` (the face e
 - **Opacity:** under Substrate, the output node's Opacity pin is disabled, and neither the Toon BSDF nor the Slab has an opacity input. Opacity comes from a **Substrate Coverage Weight** node instead: Toon BSDF → A, `Primary.A × OpacityScale` → Weight, Coverage Weight → Front Material. `OpacityScale` is an instance parameter (default 1.0), so alpha can be tuned without repacking the texture.
 - **The soft-shade lerps are disabled.** Their Alpha pins are unwired, with Const Alpha = 0, because here Primary.A means opacity, not shade. An unwired Lerp Alpha defaults to 0.5, not 0, so the 0 is required.
 
-Instance: `MI_FemaleBase_EyeShadow` (face textures, zone 17 = grey), on the eye-shadow slot of both FemaleBase meshes.
+**Changed to unlit 2026-12-18.** The lit Toon BSDF made the band glow (highlights and bounced light were added over the eye, even with a black base colour). The Coverage Weight now takes a **Substrate Unlit BSDF**: palette colour into `TransmittanceColor`, `EmissiveColor` unwired. The band can only darken what is behind it. The Toon BSDF is still in the graph, unwired.
+
+Instance: `MI_FemaleBase_EyeShadow` (face textures, zone 17 = slot 105, black; `OpacityScale` 0.5), on the eye-shadow slot of both FemaleBase meshes.
+
+**Open (Peter, 2026-12-18):** the band stands in for the eyelash shadow. It is hard to see at play distance, and realtime shadows may make it unnecessary. Revisit when the camera can focus on the face; removing it is an option.
 
 ### Why `M_Master_Ground` skips cel and outline
 
@@ -58,11 +64,11 @@ Vertical kerbs and the median curb-face still want cel banding — those use `MI
 
 Each cel master splits into a **front-end** (base-colour selection) and a **back-end** (shading). As of **UE 5.8** the back-end is native Substrate nodes, replacing the hand-built cel network described in [Art Direction](../gdd/art-direction.md#cel-shader--2-tone-banded-lighting).
 
-- **Front-end (unchanged):** `MF_UVsToParameters` + `MF_SelectColorFromPalette` + the 144-slot palette resolve the Primary zone selectors into base colour and unpack the SARE / MOHW / Definition params.
+- **Front-end (unchanged):** `MF_UVToParameters` + `MF_SelectColorFromPalette` + the 144-slot palette resolve the Primary zone selectors into base colour and unpack the SARE / MOHW / Definition params.
 - **Back-end:** the **Substrate Toon BSDF** node, with cel banding (and likely specular + rim) configured by a bound **Toon Profile asset**. Replaces the separate diffuse-band / specular / rim passes.
 - **Emission boost (SARE.A):** straight into the Toon BSDF's own **EmissiveColor** pin. The planned Unlit BSDF + Substrate Add is not needed. *(Built 2026-11-20.)*
 - **Output:** the Toon BSDF → the material output's **Front Material**.
-- **Outlines:** inverse-hull, unchanged — a geometry pass, not part of the BSDF graph.
+- **Outlines:** inverse hull, drawn by `M_Outline` as a per-slot Overlay Material, not part of the BSDF graph. See [Art Direction](../gdd/art-direction.md#outlines).
 - **Scope:** the **cel** masters in the table above. The **non-cel** masters (`M_Master_Ground`, `M_Master_Water`, `M_Master_Glass`) keep their existing Substrate BSDFs and do **not** adopt the Toon BSDF.
 
 **New asset type — Toon Profile** (prefix `TP_`, e.g. `TP_Character`, `TP_Cloth`): each cel master binds one, in the BSDF node's Details. It is set **per master material**; instances cannot swap it. It carries a colour **Diffuse Ramp**, a **Specular Ramp**, shadow extinction and hatching, and GI scales. Because the diffuse ramp is a *colour* curve, it can tint the shadow side warm, which is how skin warmth is recovered without an SSS pin.
@@ -81,7 +87,7 @@ The Toon BSDF pins are BaseColor, Metallic, Specular, Roughness, Normal, Emissiv
 | SARE.B roughness | **Roughness** |
 | SARE.A emission boost | shaded colour (before lines) × boost × `Emissive Strength` → **EmissiveColor** |
 | MOHW.R metallic | **Metallic** |
-| MOHW.G outline weight | The inverse-hull outline pass, not the BSDF |
+| MOHW.G outline mask | `M_Outline` opacity mask (1 = line, 0 = none), not the BSDF |
 | MOHW.B highlight band | **Specular** |
 | MOHW.A wetness | Not wired yet |
 
@@ -177,9 +183,9 @@ Every authored mesh in MGA reserves UV channels by purpose. Material functions a
 
 | UV channel | Purpose | Sampled by |
 |---|---|---|
-| **UV0** | Primary, SARE, and MOHW textures | `MF_UVsToParameters` Primary/SARE/MOHW samples, all standard PBR-style channels |
-| **UV1** | Definition (inline detail) texture | `MF_UVsToParameters` Definition sample |
-| UV2–UV7 | Reserved — special-purpose only (tri-planar overlays, lightmap bakes, custom mesh data) | Variant functions only (e.g. `MF_UVsToParameters_UV` taking an explicit Vector2) |
+| **UV0** | Primary, SARE, and MOHW textures | `MF_UVToParameters` Primary/SARE/MOHW samples, all standard PBR-style channels |
+| **UV1** | Definition (inline detail) texture | `MF_UVToParameters` Definition sample |
+| UV2–UV7 | Reserved — special-purpose only (tri-planar overlays, lightmap bakes, custom mesh data) | Variant functions only (e.g. `MF_UVToParameters_UV` taking an explicit Vector2) |
 
 The 0/1 split exists because the Definition texture is authored on a layout independent of the diffuse mapping (the inlines need to be positioned and scaled per-line, not per-zone). Every other texture in the stack — Primary palette mask, SARE surface props, MOHW extended props — is sampled on UV0, sharing the same authoring layout.
 
@@ -191,10 +197,10 @@ The full per-texture channel layout (canonical reference is [Art Direction](../g
 |---|---|---|---|---|---|
 | Primary | 0 | Color 1 zone selector (`Round(R × MaxIndex)`, clamped 1..MaxIndex) | Color 2 zone selector (same math on G) | Mix factor (blush on skin) | Alpha — **except `M_Master_Character`: signed soft shade** (0.5 neutral, below = shadow, above = highlight) |
 | SARE | 0 | Subsurface scattering | Ambient occlusion | Roughness | Emission boost |
-| MOHW | 0 | Metallic | Outline weight modulator | Highlight band intensity | Wetness mask |
+| MOHW | 0 | Metallic | Outline mask (1 = line, 0 = none) | Highlight band intensity | Wetness mask |
 | Definition | 1 | Inline line data (channel use TBD) | — | — | — |
 
-`MaxIndex` is a `MF_UVsToParameters` input that each master sets to its zone count (default 30). Primary R/G must be authored in `1/N` steps to land cleanly on zones — see [Art Direction](../gdd/art-direction.md#primary-texture--rgba) for the full encoding rule.
+`MaxIndex` is a `MF_UVToParameters` input that defaults to 30. Character textures stay at 30 whatever their zone count; simple masters such as Ground can use a lower number. Primary R/G must be authored in `1/N` steps to land cleanly on zones — see [Art Direction](../gdd/art-direction.md#primary-texture--rgba) for the full encoding rule.
 
 ---
 
@@ -215,10 +221,11 @@ Colour, palette assignment, zone selectors, mix ratios, blush amount, outline we
 
 These remain unresolved but do not block the master list above:
 
-- 2-tone band threshold (diffuse shadow edge), specular threshold, and rim threshold: globally uniform vs per-master parameter — likely per-master per Art Direction's separate-pass design intent
+- ~~Diffuse and specular thresholds: global vs per master~~ — RESOLVED: per master, in the Toon Profile
+- Rim light: not built yet
 - Signature colour palette assignments (partial)
-- Definition-texture line colour: fixed vs palette-sampled
-- Inverse hull weight / scaling values
+- ~~Definition-texture line colour~~ — RESOLVED: the `Line Color` instance parameter
+- Outline widths for costumes and environment assets (character: 2 mm, hair: 1 mm)
 
 ---
 
