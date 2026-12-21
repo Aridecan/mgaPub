@@ -116,7 +116,7 @@ a fresh sync of the editor shows no stale terrain sections.
       Run gait (P4 CL 328): Shift held or L3 latched (clears when she stops); crouch blocks it. Pose
       Search ignores mesh scale, so Pose History's Trajectory Speed Multiplier = 1 / her scale puts the
       query in clip units; without it Run_F_End beat the run loop every stride.
-- [ ] **One mantle** onto a low-mantle ledge (120–150 cm in
+- [x] **One mantle** onto a low-mantle ledge (120–150 cm in
       [TB — Parkour Metrics](../technical-briefs/TB-parkour-metrics.md)), moved by GMC root motion and
       warped to land on the edge. **Check first:** `ABP_FemaleBase` is set to *Ignore Root Motion*
       (2026-12-15, so the Gamma clips stay on the capsule), which also drops montage root motion in
@@ -129,8 +129,8 @@ a fresh sync of the editor shows no stale terrain sections.
       slot in `ABP_FemaleBase`, ledge detection, and a mantle clip (Epic's Game Animation Sample: owned, not
       downloaded). Watch her 0.941 mesh scale, which also scales the root motion.
       **2026-12-20:** design approved by Peter, built on 5.8.4 before the 5.9 upgrade:
-      [TB - Mantle](../technical-briefs/TB-mantle.md). Jump is the trigger. The ledge finder is written and its
-      tests pass (pending CL 354).
+      [TB - Mantle](../technical-briefs/TB-mantle.md). Jump is the trigger.
+      **Done 2026-12-21** (CL 363), passed in packaged build 0.1.0-cxm3.133.
 - [x] **No slide on landing** from a running jump ([#40](https://github.com/Aridecan/mgaPub/issues/40)).
       **2026-12-18:** holding a direction on landing skips the standing landing clip (`bMoveHeld` in
       `ABP_FemaleBase`, pending CL 340). Accepted by Peter in the editor.
