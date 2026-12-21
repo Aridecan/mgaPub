@@ -115,7 +115,7 @@ When the game loads a save file:
 
 Migration functions must be written alongside any change to the save schema, not after.
 
-Save files are stored in a location the player can easily back up: `Documents/MGA/Saves/` (Windows). This is documented in the game's FAQ.
+Save files are stored in a location the player can easily back up: `%USERPROFILE%\Saved Games\Aridecan\OGMMGA\Saves\` (Windows). This is documented in the game's FAQ.
 
 ---
 

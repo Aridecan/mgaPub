@@ -365,6 +365,6 @@ Content settings are **per-playthrough**, not global.
 - ~~Difficulty system design~~ — RESOLVED: see [Difficulty Framework](../gdd/difficulty.md); Custom exposes 8 combat-only parameters
 - Whether camera lag and auto-center settings should also be exposed per Meghan mode (civilian vs. Ava)
 - Whether any settings require a restart to apply (resolution changes, language changes)
-- Settings file location on disk — recommend alongside save data in Documents/MGA/
+- ~~Settings file location on disk~~ — RESOLVED 2026-12-21: alongside save data in Windows' Saved Games folder; see [TB-settings-menu](../technical-briefs/TB-settings-menu.md), File Locations
 - Whether settings are global or per-playthrough (most should be global; content and streamer settings are per-playthrough)
 - Music output device routing implementation — Unreal audio submix architecture; may require platform-specific audio API work on Windows

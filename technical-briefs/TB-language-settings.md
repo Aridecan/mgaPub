@@ -438,7 +438,7 @@ needs to cover UI and reference content.
   round-trip, PLUS the ABM's existing global `[Boot.Language] TextLanguage`/`VoiceLanguage` scalar pair
   driven from the **Core** row (Option a). `Combine`-first preserves other sections. *(Boot-apply of the
   scalar + the None/unset sentinel are Remaining Work #3/#4.)*
-- **File-location discrepancy** — `TB-settings-menu.md` D3 says `Documents/My Games/MGA/Config`;
+- **File-location discrepancy** — `TB-settings-menu.md` D3 says the Saved Games folder (2026-12-21);
   the implemented ABM writes `%LOCALAPPDATA%\OGMMGA\Config\Aridecan.ini`
   ([writable-data-locations]). Reconcile.
 - **Pack display-name override** — optional per-pack `DisplayNameOverride` (data asset) for

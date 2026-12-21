@@ -279,16 +279,22 @@ wizard settings are editable later in the full menu.
 
 ## File Locations (D3 — industry standard)
 
-Follow the standard UE-on-Windows convention; don't fight the engine:
+Files a player may look for go in Windows' own **Saved Games** folder
+(`%USERPROFILE%\Saved Games\Aridecan\OGMMGA\`), written below as `<Saved Games>`:
 
 | Data | Location |
 |---|---|
-| Player saves (backup-precious) | `Documents/My Games/MGA/Saves/` |
-| Custom `Aridecan.ini` (language/region/tiers/timeouts) | `Documents/My Games/MGA/Config/` |
-| `GameUserSettings.ini`, Enhanced Input save | UE default per-user Saved dir (co-located under `Documents/My Games/MGA/` if the user dir is redirected) |
+| Player saves (backup-precious) | `<Saved Games>\Saves\` |
+| Custom `Aridecan.ini` (language/region/tiers/timeouts) | `<Saved Games>\Config\` (today `%LOCALAPPDATA%\OGMMGA\Config\`; move it when the save system is built) |
+| `GameUserSettings.ini`, Enhanced Input save | UE default Saved dir: per-user in Shipping, **inside the game folder in Development builds** |
 
-This updates [Save System](../gdd/save-system.md)'s `Documents/MGA/` note to the "My Games"
-standard. Saves are the backup-critical set; settings are cheap to reconfigure.
+Changed from `Documents/My Games/MGA/` on 2026-12-21 (Peter). Microsoft's
+[game developer FAQ](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/gr-pc-faq) recommends Saved
+Games and advises against Documents, which OneDrive can move and sync. `%LOCALAPPDATA%` is out because players
+can't find it. Get the path from Windows (`FOLDERID_SavedGames`): players can move the folder. Our saves must set
+this path themselves, because UE's default save system writes to the game folder in Development builds.
+
+Saves are the backup-critical set; settings are cheap to reconfigure.
 
 ---
 
@@ -299,8 +305,8 @@ standard. Saves are the backup-critical set; settings are cheap to reconfigure.
   Live `LocText` remount + string-table reload; degrade to apply-on-next-launch if fragile.
 - **D2 — Per-HUD control profiles via Enhanced Input multi-profile.** Native; structure now,
   wire later.
-- **D3 — Industry-standard file locations** (`Documents/My Games/MGA/` for saves + custom
-  config; engine defaults otherwise).
+- **D3 — Industry-standard file locations** (Windows' Saved Games folder for saves + custom
+  config; engine defaults otherwise). Changed from `Documents/My Games/MGA/` 2026-12-21.
 - **D-audio — Dual-device Music routing deferred.** Submix split built now; separate-device
   dropdown behind the no-partial-cross-platform rule (Ovani likely moots it).
 - **Reuse map:** graphics → `UGameUserSettings` subclass + Scalability + native
@@ -310,7 +316,7 @@ standard. Saves are the backup-critical set; settings are cheap to reconfigure.
 ## Open Items
 
 - **User-dir redirection mechanism:** confirm how to point the packaged build's Saved dir at
-  `Documents/My Games/MGA/` (custom `ISaveGameSystem` / user-dir override) vs. leaving engine
+  the Saved Games folder (custom `ISaveGameSystem` / user-dir override) vs. leaving engine
   config in the default location — implementation detail for the build config.
 - **Difficulty scope:** confirmed global (under Gameplay, not Content) — flag if any future
   playthrough-specific difficulty lock is wanted.
