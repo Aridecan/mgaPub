@@ -14,22 +14,26 @@ MGA uses an anime/manga aesthetic throughout. Meshes are authored to anime conve
 
 ---
 
-## Cel Shader — 2-Tone Banded Lighting
+## Cel Shader — Banded Lighting
 
-Lighting uses a 2-tone cel shader. Diffuse contribution from the primary light source is evaluated against each surface normal and quantised into two discrete bands rather than a smooth gradient.
+Lighting uses a banded cel shader. Diffuse contribution from the primary light source is evaluated against each surface normal and quantised into flat bands rather than a smooth gradient. **The default is two bands. Skin uses three** *(decided 2026-12-21)*.
 
-| Band | Role |
-|------|------|
-| Lit | The character's intended read colour under primary light |
-| Shadow | The cooler/darker step where the primary light fails to reach the surface |
+| Band | Used by | Role |
+|------|---------|------|
+| Shadow | Everything | The cooler/darker step where the surface turns away from the primary light |
+| Lit | Two-band surfaces | The character's intended read colour under primary light |
+| Middle | Skin | Covers most of the lit side: slightly darker and warmer than the highlight, so skin keeps its colour in full sun |
+| Highlight | Skin | A small bright area on surfaces that face the light almost directly |
 
-The split is determined by the angle between the surface normal and the primary light direction, against a single threshold. The threshold is set per master material, through its Toon Profile, so that skin, fabric and metal can respond differently to the same light, but the rendered output is always two tones — not three, not four.
+The bands are set by the angle between the surface normal and the primary light direction. The thresholds live in the surface's Toon Profile, so skin, hair, fabric and metal can respond differently to the same light.
 
-**Why two and not four.** A 2-band shader makes the shadow shape the *only* meaningful sculpting variable, which is exactly the variable an artist wants to control deliberately. Adding additional bands introduces extra thresholds that compound across geometry in ways that don't always cooperate with the shape language. The 2-band model is the de facto standard for modern stylised cel-shaded titles (*Genshin Impact*, *Honkai*, *Persona*, *Guilty Gear Strive*) for exactly this reason; 3+ band approaches read closer to hand-painted 2D cel work, which doesn't fit a real-time PBR-meets-cel pipeline.
+**Why two is the default.** With two bands, the shadow shape is the *only* meaningful sculpting variable, which is exactly the variable an artist wants to control deliberately. Each extra band adds a threshold that compounds across geometry in ways that don't always cooperate with the shape language. The 2-band model is the de facto standard for modern stylised cel-shaded titles (*Genshin Impact*, *Honkai*, *Persona*, *Guilty Gear Strive*) for this reason.
+
+**Why skin has a third.** With two bands, sunlit skin washed out to nearly the same colour as the pavement. A warm middle band brings the colour back, and the old lit colour stays as a natural highlight. The extra edge sits high on the lit side, well away from the shadow edge, so the shadow shape is still what sculpts the form. Give another surface a third band only when it shows the same problem.
 
 ### Specular highlight — separate pass
 
-Specular contribution is handled outside the diffuse banding, with its own ramp. A stepped specular evaluates the half-vector against the surface normal and emits a flat anime-style highlight — typically one bright zone, optionally a second falloff zone, with a hard edge. The specular intensity is driven by MOHW.B (highlight band intensity) per [material instance](#material-instance-parameters). The specular threshold is set per master, in the Toon Profile.
+Specular contribution is handled outside the diffuse banding, with its own ramp. A stepped specular evaluates the half-vector against the surface normal and emits a flat anime-style highlight — typically one bright zone, optionally a second falloff zone, with a hard edge. The specular intensity is driven by MOHW.B (highlight band intensity) per [material instance](#material-instance-parameters). The specular threshold is set in the Toon Profile.
 
 This separation lets a character's diffuse shadow be sculpted independently of their highlight placement — the highlight follows the light direction; the shadow follows the surface curvature; they don't compete for the same threshold.
 
@@ -43,37 +47,47 @@ The full lighting stack at a glance:
 
 | Pass | Contribution | Threshold count | Tunable |
 |------|--------------|-----------------|---------|
-| Diffuse (2-tone band) | Lit / Shadow | 1 | Per master (Toon Profile) |
-| Specular highlight | Stepped anime highlight | 1 (optionally 2 for falloff) | Per master (Toon Profile); intensity per pixel (MOHW.B) |
+| Diffuse bands | Shadow / Lit; on skin Shadow / Middle / Highlight | 1 (skin 2) | Toon Profile: master default, override per instance |
+| Specular highlight | Stepped anime highlight | 1 (optionally 2 for falloff) | Toon Profile: master default, override per instance; intensity per pixel (MOHW.B) |
 | Rim light *(not built yet)* | Stepped fresnel rim | 1 | Per material |
 | Inverse-hull outline | Silhouette stroke | n/a | Per outline instance, assigned per material slot |
 
-### Implementation — UE 5.8 Toon BSDF (Substrate)
+### Implementation — UE 5.9 Toon BSDF (Substrate)
 
 The passes above define the **look**. The **implementation** uses native Substrate nodes, built for the character, hair and eye masters. Each material has a **front-end** and a **back-end**:
 
 - **Front-end — base colour.** `MF_UVToParameters` + `MF_SelectColorFromPalette` resolve the Primary texture's zone selectors into the surface base colour, and unpack the SARE / MOHW / Definition parameters. (See [Colour Palette](#colour-palette).)
-- **Back-end — Toon BSDF.** The **Substrate Toon BSDF** does the cel shading. A bound **Toon Profile** asset (`TP_<Family>`, today `TP_Character`) holds the diffuse and specular ramps.
+- **Back-end — Toon BSDF.** The **Substrate Toon BSDF** does the cel shading. A **Toon Profile** asset (`TP_<Family>`) holds the diffuse and specular ramps. It feeds the BSDF through a Toon Profile parameter named `ToonProfile`. Today: `TP_Character` (two bands, the default on the character masters) and `TP_Character_3B_WarmLight` (three bands, skin).
 - **Emission.** The emission boost (SARE.A) goes straight into the Toon BSDF's own EmissiveColor pin. No separate Unlit BSDF is needed.
 - **Outline.** The inverse hull is a separate overlay draw, not part of the BSDF. See [Outlines](#outlines).
 - **Scope.** Cel masters only (Character, Hair, Eye, Cloth, Architecture, Foliage, Decal when toggled). The **non-cel** masters (**Ground, Water, Glass**) do not use the Toon BSDF.
 
 **Limits compared with the look target:**
 
-- **Thresholds are per master, not per instance.** The Toon Profile is set on the master material, and instances cannot swap it. A surface that needs different ramps needs its own master and profile.
+- **Dynamic material instances cannot change the profile.** Since UE 5.9 the profile is a parameter, so each material instance asset can override its master's. There is no setter for it on a dynamic instance. To switch during play, swap the material instance, or use the Substrate Select Toon Profile node in the master.
 - **Rim light is not built yet.**
 - **Still open:** whether the lit/shadow decision can be fed by a face shadow map (an SDF-style threshold map for face shadow shapes such as the Rembrandt triangle). If it can't, faces may need their own material path.
 
 The channel-by-channel mapping is in [TB-materials](../technical-briefs/TB-materials.md#shading-backend--ue-58-toon-bsdf).
 
-**Sun and shade balance** *(2026-12-19, P4 CL 348)*. Direct sun on the original ramp (lit 1.0) washed skin and hair out to white. The values that fixed it:
+**Sun and shade balance** *(2026-12-19, P4 CL 348; skin bands 2026-12-21, P4 CL 370)*. Direct sun on the original ramp (lit 1.0) washed skin and hair out to white. The current values (linear R / G / B):
 
-| Setting | Value |
-|---------|-------|
-| `TP_Character` diffuse ramp, lit | 0.25 |
-| `TP_Character` diffuse ramp, shadow | 0.1125 / 0.075 / 0.08 (warm) |
-| City Sky Light intensity | 2 |
-| City Sky Light colour | `FFF9F2` (slightly warm) |
+| Ramp position | `TP_Character` (hair, eyes) | `TP_Character_3B_WarmLight` (skin) |
+|---------------|-----------------------------|------------------------------------|
+| 0 to 0.5: shadow | 0.1125 / 0.075 / 0.08 | 0.1125 / 0.075 / 0.08 |
+| 0.501 to 0.949: lit / middle | 0.25 / 0.25 / 0.25 | 0.21 / 0.17 / 0.16 |
+| 0.95 to 1: lit / highlight | 0.25 / 0.25 / 0.25 | 0.25 / 0.25 / 0.25 |
+
+Ramp position is `N·L × 0.5 + 0.5`: 0 faces away from the light, 0.5 is side-on, 1 faces it. The highlight covers surfaces within about 26° of the light direction. Each band has a key at both ends, all Linear, so the bands stay flat and the edges stay hard.
+
+`TP_Character_3B_WarmLight` is set on `MI_FemaleBase_Body`, `MI_FemaleBase_Body_Spicy` and `MI_FemaleBase_Face`. Body and face must always use the same profile, or the neck seam shows.
+
+| City Sky Light | Value |
+|----------------|-------|
+| Intensity | 2 |
+| Colour | `FFF9F2` (slightly warm) |
+
+Typical sunlit skin in `TerridynCity2Map` (sRGB, from screenshots) went from 244 / 232 / 221 with two bands to 248 / 226 / 212 with three. Not yet checked: indoors, the main menu, and hair beside the warmer skin.
 
 The ramp sets brightness in direct sun; the Sky Light sets it in shade.
 
@@ -81,7 +95,17 @@ The ramp sets brightness in direct sun; the Sky Light sets it in shade.
 
 ## Exposure
 
-**Project-wide Auto Exposure Bias = 0** (`r.DefaultFeature.AutoExposure.Bias`, Project Settings > Rendering > Default Settings; decided 2026-11-27). The engine's built-in default is **+1 EV**, which over-brightens cel-shaded surfaces: the flat palette colours wash out and the soft shading and Definition lines disappear. The emission boost is not involved (SARE.A is 0 on the character textures).
+**Project-wide Auto Exposure Bias = -0.5** (`r.DefaultFeature.AutoExposure.Bias`, Project Settings > Rendering > Default Settings; decided 2026-12-20, was 0 since 2026-11-27). The engine's built-in default is **+1 EV**, which over-brightens cel-shaded surfaces: the flat palette colours wash out and the soft shading and Definition lines disappear. The emission boost is not involved (SARE.A is 0 on the character textures).
+
+At 0, everything in direct sun was still too bright, including surfaces that don't use the toon shader. Measured in `TerridynCity2Map` (sRGB, from screenshots):
+
+| Bias | Skin in sun | Grass in sun | Skin in shade |
+|------|-------------|--------------|---------------|
+| 0 | 246 / 237 / 229 | 180 / 226 / 138 | 221 / 209 / 200 |
+| **-0.5** | 241 / 227 / 211 | 135 / 181 / 94 | 183 / 174 / 171 |
+| -1 | 239 / 222 / 208 | 118 / 160 / 83 | 141 / 131 / 126 (too dark) |
+
+Not yet checked indoors.
 
 Auto-exposure stays **on**, so the image still adapts between bright streets and dark interiors. A map's Post Process Volume overrides this default; none is needed for exposure today. When the day/night cycle arrives, exposure should follow the time of day and will override the project default.
 
@@ -175,7 +199,7 @@ A second texture carries surface property data in packed channels (acronym from 
 
 This texture is authored once per mesh and does not change with colour variations.
 
-**On the cel masters, R and G have no direct input.** The Substrate Toon BSDF has no subsurface or AO pin. Skin warmth comes instead from the warm diffuse ramp in the `TP_Character` Toon Profile and the instance's Shadow Color. AO goes to the material output's Ambient Occlusion pin if one is wired; the FemaleBase AO plane is flat 1.0 until a bake exists. Roughness and Emission (B, A) feed the BSDF directly. See [TB-materials](../technical-briefs/TB-materials.md).
+**On the cel masters, R and G have no direct input.** The Substrate Toon BSDF has no subsurface or AO pin. Skin warmth comes instead from the warm diffuse ramp in the skin's Toon Profile (`TP_Character_3B_WarmLight`) and the instance's Shadow Color. AO goes to the material output's Ambient Occlusion pin if one is wired; the FemaleBase AO plane is flat 1.0 until a bake exists. Roughness and Emission (B, A) feed the BSDF directly. See [TB-materials](../technical-briefs/TB-materials.md).
 
 ### MOHW Texture — Extended Surface Properties
 
@@ -256,7 +280,7 @@ Zone numbers: 1 Base, 2 ToeNailBed, 3 ToeNailLunula, 4 FingerNailBed, 5 FingerNa
 
 #### Head–Body Seam
 
-The seam is at the neck. Under cel shading, any discontinuity at the seam steps the 2-tone band visibly, so the seam must be invisible in the bare-neck state, not just hidden under collars:
+The seam is at the neck. Under cel shading, any discontinuity at the seam steps the light bands visibly, so the seam must be invisible in the bare-neck state, not just hidden under collars:
 
 - **Geometry:** the seam vertices (about 20) are copies of each other on both sides. They share the same position relative to the rig, the same normals, and the same skin weights.
 - **Colour:** both material instances use identical palette indices for the skin zones, including the blush pairing. They are set from one per-character colour definition, not edited by hand on each instance.
@@ -334,7 +358,7 @@ The anime/manga aesthetic is achieved at the material and shader layer, not the 
 ## Open Items
 
 - Outline widths for costumes and environment assets (character widths are set, see [Outlines](#outlines))
-- ~~Diffuse and specular thresholds: global or per material~~ — RESOLVED: per master, through the Toon Profile
+- ~~Diffuse and specular thresholds: global or per material~~ — RESOLVED: in the Toon Profile, set per master and overridable per material instance (UE 5.9)
 - Rim light: not built yet
 - Face shadow map: whether the Toon BSDF can take one
 - Signature colour assignments — partially established through character identity; to be formally locked into the palette

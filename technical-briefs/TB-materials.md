@@ -48,7 +48,7 @@ Instance: `MI_FemaleBase_EyeShadow` (face textures, zone 17 = slot 105, black; `
 
 ### Why `M_Master_Ground` skips cel and outline
 
-A flat ground surface has near-constant N·L across its area, so the 2-tone band collapses to a single tone — the cel pass does zero visible work for non-zero shader cost. Inverse hull on co-planar ground meshes produces no useful silhouette (the rim faces lie in the same plane). Continuous PBR shading also reads cleaner under wetness, puddle, and decal-layered conditions, which roads need.
+A flat ground surface has near-constant N·L across its area, so the light bands collapse to a single tone — the cel pass does zero visible work for non-zero shader cost. Inverse hull on co-planar ground meshes produces no useful silhouette (the rim faces lie in the same plane). Continuous PBR shading also reads cleaner under wetness, puddle, and decal-layered conditions, which roads need.
 
 Vertical kerbs and the median curb-face still want cel banding — those use `MI_*` instances on `M_Master_Architecture`, not `M_Master_Ground`.
 
@@ -60,18 +60,20 @@ Vertical kerbs and the median curb-face still want cel banding — those use `MI
 
 ---
 
-## Shading Backend — UE 5.8 Toon BSDF
+## Shading Backend — UE 5.9 Toon BSDF
 
-Each cel master splits into a **front-end** (base-colour selection) and a **back-end** (shading). As of **UE 5.8** the back-end is native Substrate nodes, replacing the hand-built cel network described in [Art Direction](../gdd/art-direction.md#cel-shader--2-tone-banded-lighting).
+Each cel master splits into a **front-end** (base-colour selection) and a **back-end** (shading). Since **UE 5.8** the back-end is native Substrate nodes, replacing the hand-built cel network described in [Art Direction](../gdd/art-direction.md#cel-shader--banded-lighting).
 
 - **Front-end (unchanged):** `MF_UVToParameters` + `MF_SelectColorFromPalette` + the 144-slot palette resolve the Primary zone selectors into base colour and unpack the SARE / MOHW / Definition params.
-- **Back-end:** the **Substrate Toon BSDF** node, with cel banding (and likely specular + rim) configured by a bound **Toon Profile asset**. Replaces the separate diffuse-band / specular / rim passes.
+- **Back-end:** the **Substrate Toon BSDF** node, with cel banding (and likely specular + rim) configured by a **Toon Profile asset**. Replaces the separate diffuse-band / specular / rim passes.
 - **Emission boost (SARE.A):** straight into the Toon BSDF's own **EmissiveColor** pin. The planned Unlit BSDF + Substrate Add is not needed. *(Built 2026-11-20.)*
 - **Output:** the Toon BSDF → the material output's **Front Material**.
 - **Outlines:** inverse hull, drawn by `M_Outline` as a per-slot Overlay Material, not part of the BSDF graph. See [Art Direction](../gdd/art-direction.md#outlines).
 - **Scope:** the **cel** masters in the table above. The **non-cel** masters (`M_Master_Ground`, `M_Master_Water`, `M_Master_Glass`) keep their existing Substrate BSDFs and do **not** adopt the Toon BSDF.
 
-**New asset type — Toon Profile** (prefix `TP_`, e.g. `TP_Character`, `TP_Cloth`): each cel master binds one, in the BSDF node's Details. It is set **per master material**; instances cannot swap it. It carries a colour **Diffuse Ramp**, a **Specular Ramp**, shadow extinction and hatching, and GI scales. Because the diffuse ramp is a *colour* curve, it can tint the shadow side warm, which is how skin warmth is recovered without an SSS pin.
+**Asset type — Toon Profile** (prefix `TP_`, e.g. `TP_Character`, `TP_Cloth`): since UE 5.9 it goes into a **pin** on the Toon BSDF. Each cel master feeds that pin from a Toon Profile parameter named `ToonProfile`, so the master sets the default and a material instance can override it. Skin does: the FemaleBase body and face instances use the three-band `TP_Character_3B_WarmLight` (see [Art Direction](../gdd/art-direction.md#cel-shader--banded-lighting)). Dynamic instances have no setter for it. The profile carries a colour **Diffuse Ramp**, a **Specular Ramp**, shadow extinction and hatching, and GI scales. Because the diffuse ramp is a *colour* curve, it can tint the shadow side warm, which is how skin warmth is recovered without an SSS pin.
+
+**Upgrade trap (5.8 → 5.9).** The stored profile reference changed type and has no upgrade path, so toon materials saved in 5.8 load with no profile. Every cel master needs its `ToonProfile` parameter wired by hand and saved again. To check, `ShowFlag.VisualizeToonProfileAtlas 1` should list more than the default profile.
 
 ### Channel → Toon BSDF mapping (`M_Master_Character`, built 2026-11-20)
 
@@ -82,7 +84,7 @@ The Toon BSDF pins are BaseColor, Metallic, Specular, Roughness, Normal, Emissiv
 | Primary R/G → palette, B → mix | Colour 1 / Colour 2 per zone (17-case Switch → `MF_ColorSelector`), blended by B × Blush Strength (zone 1 only) |
 | Primary.A (soft shade) | Lerp toward `Shadow Color` below 0.5, toward `Highlight Color` above 0.5 |
 | Definition.R (lines, UV1) | Lerp toward `Line Color`, applied last, after the shade → **BaseColor** |
-| SARE.R subsurface | **No pin.** Warmth comes from the `TP_Character` diffuse ramp and `Shadow Color` |
+| SARE.R subsurface | **No pin.** Warmth comes from the skin profile's diffuse ramp (`TP_Character_3B_WarmLight`) and `Shadow Color` |
 | SARE.G AO | Material output **Ambient Occlusion** pin if wired (not through Front Material); flat 1.0 until a bake exists |
 | SARE.B roughness | **Roughness** |
 | SARE.A emission boost | shaded colour (before lines) × boost × `Emissive Strength` → **EmissiveColor** |
@@ -221,7 +223,7 @@ Colour, palette assignment, zone selectors, mix ratios, blush amount, outline we
 
 These remain unresolved but do not block the master list above:
 
-- ~~Diffuse and specular thresholds: global vs per master~~ — RESOLVED: per master, in the Toon Profile
+- ~~Diffuse and specular thresholds: global vs per master~~ — RESOLVED: in the Toon Profile, set per master and overridable per material instance (UE 5.9)
 - Rim light: not built yet
 - Signature colour palette assignments (partial)
 - ~~Definition-texture line colour~~ — RESOLVED: the `Line Color` instance parameter
