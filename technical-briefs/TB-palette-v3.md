@@ -132,7 +132,7 @@ Every asset that references `MF_SelectColorFromPalette`, read through the Unreal
 | `MI_FemaleBase_Eye` | Sclera / Flare | 79 | 97 |
 | | Line / Pupil | 87 | 105 |
 | | Iris (template default) | 6 | pick: nearest 35 (ΔE 10) |
-| `MI_FemaleBase_EyeShadow` | C1 zone 17 | 83 | 101 |
+| `MI_FemaleBase_EyeShadow` | C1 zone 17 | 83 | 101 (105 since 2026-12-18) |
 | `MI_FemaleBase_Body` | C1 zones 1, 2, 3, 4, 5 | 73, 74, 71, 74, 71 | 115, 116, 113, 116, 113 |
 | `MI_FemaleBase_Face` | C1 zones 1, 6, 7, 8, 17 (skin) | 73 | 115 |
 | | C1 zone 2 (tongue) | 89 | 130 |

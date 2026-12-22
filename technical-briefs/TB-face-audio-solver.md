@@ -11,8 +11,8 @@ It is the written answer for the CoreX-M3 face gate
 ([#51](https://github.com/Aridecan/mgaPub/issues/51),
 [M3 - Nessa Moves and Speaks](../milestones/M3-nessa-moves-and-speaks.md)).
 
-> Status 2026-12-14: **Tool chosen: Epic's solver plus our own remap to ARKit 52** (Test 1b). It
-> works on `newbase53`. Tuning waits for the real FemaleBase head. Audio2Face is no longer needed for
+> Status 2026-12-18: **Tool chosen: Epic's solver plus our own remap to ARKit 52** (Test 1b). The
+> remap is tuned on the real FemaleBase head (v3). Audio2Face is no longer needed for
 > M3 and stays on file as the option for runtime lip-sync.
 
 ---
@@ -88,12 +88,23 @@ scope already says the face shapes include the teeth and tongue. So **`jawOpen` 
 teeth and tongue**, and the face stays driven purely by morph targets.
 
 **Where the baked animations live** (Peter, 2026-12-14). Each line's face animation sits next to its
-voice file, in the same culture folder (`/Game/L10N/<culture>/...`, same name as the line), so it
-ships in that language's voice pak. Unreal's localized-asset lookup then picks the face animation the
-same way it picks the audio, which is also the pairing rule between lines and animations.
+voice file, in the same voice pack (`LocVoice_<Tier>_<Lang>`, see [TB - Voice Lines](TB-voice-lines.md)), so it
+ships in that language's voice pak. The voice file points to its face animation, so the two always load
+together. (Updated 2026-12-18: the first plan used `/Game/L10N` folders, which can't reach a separate pack.)
 Community voice packs make their own with the published mapping file and bake script; they need the
 editor, the MetaHuman plugin and our face skeleton. Size: roughly a tenth of the compressed audio
 (about 1-2 KB per second after curve and pak compression, an estimate to check on the first real bake).
+
+**v3, tuned on FemaleBase (2026-12-18, Peter: keep it).** The test was an 18-second clip of eight short
+lines from the placeholder voice pack, with pauses between them.
+
+- **Brows.** The solver holds them up for whole lines, pauses included. `browInnerUp` now tops out at
+  0.35 and `browOuterUp` at 0.4, both from a floor of 0.45.
+- **Lips together.** On M, B and P, shapes that part the lips were reopening them. `mouthClose` now
+  follows the solver's upper "lips together" curves, and the lip-parting shapes fade out as it rises.
+- The smile and funnel settings are unchanged from v2.
+- **Left for the in-game setup:** the solve had no blinks, and the lips stay slightly parted in pauses.
+  So the game adds blinking, and eases the mouth shut when a line ends.
 
 **Known limits:**
 
@@ -104,8 +115,10 @@ editor, the MetaHuman plugin and our face skeleton. Size: roughly a tenth of the
 **Tools** (meta repo, `tools/ue/`; to move into the project once the pipeline is settled):
 
 - `dump_anim_curves.py`: lists every curve of the selected animation, with its min and max, as a CSV.
-- `face_remap_mh_to_arkit.txt`: the mapping (v2).
-- `bake_face_remap.py`: bakes the selected solve into `<name>_ARKit`.
+- `face_remap_mh_to_arkit.txt`: the mapping (v3).
+- `bake_face_remap.py`: bakes the selected solve into `<name>_ARKit`. Use it alone to retune.
+- `solve_voice_line.py`: the whole chain from one command: import the voice file, solve, export, bake,
+  and add the voice as a sound notify for previewing.
 
 ---
 
@@ -198,6 +211,7 @@ is our own code either way.
 | 2026-12-14 | Epic audio-driven animation: output is `CTRL_expressions_*` (MetaHuman face rig), not ARKit 52. No direct fit. Remap kept as fallback |
 | 2026-12-14 | Remap of Epic's output to ARKit 52, baked in the editor: works on `newbase53` after one tuning pass (v2) |
 | 2026-12-14 | **Tool chosen: Epic audio-driven animation plus the ARKit remap, baked.** Retune on the FemaleBase head. `jawOpen` must carry the lower teeth and tongue. Audio2Face not tested |
+| 2026-12-18 | Remap v3 tuned on the FemaleBase head: calmer brows, and lips that shut on M, B and P |
 
 ## Related
 
