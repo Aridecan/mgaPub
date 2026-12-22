@@ -4,7 +4,8 @@
 > [M3](M3-nessa-moves-and-speaks.md) closes and the UE 5.9 upgrade
 > ([#60](https://github.com/Aridecan/mgaPub/issues/60)) is done.
 >
-> Three goals: **one movement, one art, one pipeline** (Peter, 2026-12-19).
+> Three goals: **one code-heavy, one art, one pipeline** (Peter, 2026-12-19, reworded 2026-12-22). M4's code-heavy goal is
+> movement.
 >
 > Once work starts, this is a living tracking doc: check items off as they land.
 
@@ -205,7 +206,7 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
   Chaos Flesh running in the game. Knee
   corrective bones wait unless a crouch looks bad in the skirt.
 - **Voice:** the rest of the cast, other languages, the full script, conversations, subtitles.
-- **Everything else:** saves, the almanac and day/night cycle, NPCs and navigation, combat, the Linux build,
+- **Everything else:** saves, the almanac and day/night cycle, NPCs and navigation, combat, the Linux build ([M5](M5-planning.md)),
   and the teaser as a deliverable.
 
 ---

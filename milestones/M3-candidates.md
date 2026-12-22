@@ -250,13 +250,13 @@ None of these is in M4. They are listed so they are not lost.
 
 | Item | Note |
 |---|---|
-| **Pipe and ladder climbing** | Left out of M4 (Peter, 2026-12-19). Aimed at M5 |
+| **Pipe and ladder climbing** | Left out of M4 (Peter, 2026-12-19). Aimed at [M5](M5-planning.md) |
 | **The rest of the AI voice pipeline** | M4 covers one voice and about 20 lines. Left: the rest of the cast, other languages, the full script, conversations, subtitles |
 | **Applying and escaping restraints** | M4 covers only how she moves in them. See [CB — Restraint Escape](../creative-briefs/CB-restraint-escape.md) |
 | **Saves** | Not started |
 | **NPCs and navigation** | Not started |
 | **Combat** | Not started |
-| **Linux build** | The secondary platform; nothing proven yet |
+| **Linux build** | Now the pipeline goal of [CoreX-M5](M5-planning.md) (Peter, 2026-12-22) |
 
 ---
 

@@ -221,19 +221,19 @@ to extend, while O-A/O-B (tier pak routing, PCG persistence) are resolved on rea
 
 ## Build Farm & Platform Matrix
 
-The pipeline is designed to fan out to **one build machine per target platform**, on a
+The pipeline is designed to fan out to a **Windows agent (Windows + Linux) and later a Mac**, on a
 **10 GbE** network, with **Perforce + lore on SSD** (the 1821+ NAS) so sync/cook I/O isn't the
 bottleneck. The **Jenkins controller** is **Docker06** (Ubuntu 24.04, in the rack by the NAS +
-firewall) — orchestration only; the build agents are separate Windows/Linux/Mac machines.
+firewall) — orchestration only; the build agents are separate machines.
 
 | Target | Priority | Agent label | Machine | Notes |
 |--------|----------|-------------|---------|-------|
 | **Windows** | Primary | `mga-build-win` | **Katana** | The one being stood up now; `-platform=Win64` |
-| **Linux** | Secondary | `mga-build-linux` | TBD | Targets **latest Steam-machine hardware** (SteamOS/Deck-class); `-platform=Linux` |
+| **Linux** | Secondary | `mga-build-win` | **Katana** | Cross-compiled from Windows, planned for [CoreX-M5](../milestones/M5-planning.md) (Peter, 2026-12-22); no separate Linux agent. Targets **latest Steam-machine hardware** (SteamOS/Deck-class); `-platform=Linux` |
 | **Mac** | Last | `mga-build-mac` | TBD | `-platform=Mac`; lowest priority |
 
 Each platform is the *same* `mga-weekly` stage design pointed at a different agent + `-platform`.
-Until the Linux/Mac agents exist, only the Windows job runs; add the others as **sibling jobs
+Until Linux cross-compiling is set up and a Mac agent exists, only the Windows job runs; add the others as **sibling jobs
 or a declarative `matrix`** (parallel per-platform on their own agents) — a deliberate later
 step, not part of the first increment.
 
@@ -262,7 +262,8 @@ step, not part of the first increment.
   - **Helpers must match the target toolchain.** Distribution needs spare *same-OS* cores. Builds
     run at night (~Mon 03:00) when **Odachi + the wife's desktop — both Windows, powerful, and
     Odachi-clones — are free**, so they're **valid XGE helpers for Katana's Win64 shader compiles**
-    (no OS mismatch). A future Linux/Mac target would need its own same-OS helpers.
+    (no OS mismatch). A Mac target would need its own same-OS helpers. Linux is cross-compiled
+    on Windows, so its shaders also compile there.
   - **Sequence:** run the first cooks, read the shader-compile time from the log, *then* decide —
     and check the Incredibuild free-tier license fits a SubscribeStar-funded project.
 
