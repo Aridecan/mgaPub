@@ -196,6 +196,8 @@ Test line: "I don't think that's a good idea" (Hannah Weeks voice pack, Kind), o
 
 ## Related
 
+- The voice pipeline guide, in Perforce: `//mga/AudioArt/Voice/README.md`. How a line's voice is made, from
+  designing the voice to this brief's voice pack. Versions and set-up are in `INSTALL.md` beside it
 - [TB - Face Audio Solver](TB-face-audio-solver.md): how a recording becomes a face animation
 - [TB - Language Settings](TB-language-settings.md): the voice choice per module, and `UDialogueWave`
 - [TB - CI Cook](TB-ci-cook.md): pack cooking and the content audit

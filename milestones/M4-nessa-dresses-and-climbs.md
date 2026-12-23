@@ -164,9 +164,9 @@ text into the recording. Voice is the one exception to the human-made content ru
 ### Definition of Done
 
 - [ ] **Licences cleared in writing** before anything is built on a tool. See the table below.
-- [ ] **Nessa's voice designed** from a written description (Peter, 2026-12-19). No real person's voice is
+- [x] **Nessa's voice designed** from a written description (Peter, 2026-12-19). No real person's voice is
       copied. The description, settings and sample clip are kept, so the voice can be made again.
-- [ ] **Tool chosen** by generating the same few lines in each candidate. Peter judges the acting.
+- [x] **Tool chosen** by generating the same few lines in each candidate. Peter judges the acting.
 - [ ] **One command generates takes** from the text and acting direction already stored on each
       `UDialogueWave`.
 - [ ] **The chosen take goes through M3's solve and bake** into `LocVoice_Base_EN`.
@@ -177,6 +177,8 @@ text into the recording. Voice is the one exception to the human-made content ru
 work except picking the take.
 
 ### Tools and licences
+
+How it all works, with exact versions and an install guide: `//mga/AudioArt/Voice/README.md` in Perforce.
 
 Checked 2026-12-19 from the projects' own pages. This is our reading, not legal advice.
 
@@ -232,8 +234,8 @@ Each answers a question that could change the plan:
    yet, treat this top as a throwaway.
 2. **Are there ledge clips we can use?** Check Epic's Game Animation Sample (owned, not downloaded).
 3. **Does stride warping look right** at a chained step length?
-4. **Can we use the voice tools?** The questions above went to bilibili
-   on 2026-12-19; waiting for a reply.
+4. **Can we use the voice tools?** Answered 2026-12-22: Qwen3-TTS does both jobs and is Apache 2.0, so
+   IndexTTS's licence no longer matters.
 
 ### Sequencing
 
