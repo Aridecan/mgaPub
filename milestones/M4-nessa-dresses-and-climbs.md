@@ -107,7 +107,8 @@ Added by Peter, 2026-12-20. It was listed as out of scope the day before. How it
 [Character Pipeline](../gdd/character-pipeline.md#breast-jiggle-and-clothing).
 
 - [ ] **Her breasts move with her** when she walks, runs, lands and climbs, and settle naturally.
-- [ ] **Each garment stores a support value**, and what she's wearing sets how much movement there is.
+- [ ] **Each garment stores a support value**, and what she's wearing sets how much movement there is. It also
+      sets where they rest: the modelled shape with full support, lower without (Peter, 2026-12-23).
       Changing clothes changes it smoothly, with no pop.
 - [ ] **Fitted clothes move with the body.** The fitted top follows the same bones, so nothing pokes through.
 - [ ] **Simulated clothes react to the body.** The open jacket rests on her chest and moves with it, without

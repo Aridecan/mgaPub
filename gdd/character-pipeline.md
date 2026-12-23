@@ -348,7 +348,7 @@ so the bones can't feel a tight top. That is why each garment has to say how muc
 
 | Case | What happens |
 |---|---|
-| **Marvelous Designer** | Garments are draped on the body at rest, with no jiggle. The jiggle always settles back to that same shape, so the drape stays correct |
+| **Marvelous Designer** | Garments are draped on the body at rest, with no jiggle. With full support the jiggle settles back to that same shape, so the drape stays correct. With less support she rests a little lower, see *Resting shape* below |
 | **Fitted garment, not simulated** | Copies the body's weights, including the breast bones, so it moves with the skin. Skin under it is hidden |
 | **Simulated garment** | Collides with the chest spheres, which ride the breast bones. Its weights there match the body's too |
 | **Core underwear** | Part of the body mesh, and the export already copies its weights from the body |
@@ -356,6 +356,19 @@ so the bones can't feel a tight top. That is why each garment has to say how muc
 **Support value.** Each garment stores one from 0 (none) to 1 (held still). The highest value she is wearing
 wins; they don't add up. Core underwear sets the minimum. A change blends over a fraction of a second. A
 restraint is clothing, so it can have a value too.
+
+**Resting shape** (Peter, 2026-12-23). The breasts are modelled **as if supported**. The support value also sets
+where they come to rest: at 1, the modelled shape; at 0, lower. The jiggle moves around that point.
+
+- **The drop is a set offset on the breast bones**, scaled by `1 - support` and by the bust value. It is not left
+  to gravity in the physics, or the resting shape would change whenever the bounce is tuned.
+- **It blends** with the support value when a garment goes on or off.
+- **The travel limit is measured from the modelled shape**, so the drop and the bounce together stay inside what
+  garments and the Core coverage check are tested against.
+- **Core stays at or near the modelled shape**, because its underwear always gives support. The full drop is only
+  seen in Spicy.
+- **Bones first.** They lower and tilt the breast but can't reshape it. If that looks like the same shape moved
+  down, sculpt an "unsupported" shape key that fades in as support drops. It goes in the **Spicy body only**.
 
 **Rules**
 

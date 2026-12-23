@@ -281,7 +281,12 @@ FemaleBase was rigged with Auto-Rig Pro (ARP) after Mesh to MetaHuman distorted 
 
 - [ ] Merge the `*toe_03` stub weights into `*_02`.
 - [ ] Heel/bank reference bones to Z 0; heel reference back to the heel's rear edge.
-- [ ] Add `center_of_mass`, `interaction`, `weapon_l/r` (ARP custom export script, or add them in UE).
+- [ ] **Four bones still to add, in the same export as the shoulder bones** (Peter, 2026-12-23). None of them deforms the mesh. Parents match the mannequin:
+  - `center_of_mass` and `interaction`, under **`root`**
+  - `weapon_l` under `hand_l`, and `weapon_r` under `hand_r`
+  - In Blender: `cc_center_of_mass` and `cc_interaction` with no parent, `cc_weapon.l/.r` under `hand.l/.r`, all with Deform off. The `cc_` prefix makes ARP export them. Export and rename tested on a scratch copy, 2026-12-23
+- [x] The seven `ik_*` bones are already in the export (checked in `FemaleBase_Core.fbx`, 2026-12-23), with the mannequin's parents. ARP adds them at export, so they don't show in the .blend.
+- [ ] **Shoulder half bones** ([#66](https://github.com/Aridecan/mgaPub/issues/66)): `cc_upperarm_half.l/.r` in Blender, under `shoulder.l/.r`, exported under `clavicle_l/r`. Each turns half as far as the arm. `arp_rename_toes.txt` renames them to `upperarm_half_l/r`. A post-process Anim Blueprint has to drive them in UE, so don't ship the new body without it.
 
 ---
 
