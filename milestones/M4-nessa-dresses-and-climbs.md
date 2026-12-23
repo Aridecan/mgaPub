@@ -182,14 +182,12 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 
 | Tool | Use | Licence | Open question |
 |---|---|---|---|
-| **[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)** | Designs the voice. Can also speak the lines in it | Apache 2.0 | Is its acting good enough? |
-| **[IndexTTS 2.5](https://github.com/index-tts/index-tts)** | Speaks the lines, with emotion set from a description. **Lead candidate** | bilibili's own | Commercial use, adult tiers, who owns the audio, and what its codec was built from |
+| **[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)** | Designs the voice and speaks the lines. **Chosen** | Apache 2.0 | None |
 
-- **If IndexTTS's answers are no, or never come, Qwen3-TTS does both jobs.**
-- **IndexTTS 2.5 downloads a non-commercial file.** Its setup fetches a codec from MaskGCT (CC BY-NC 4.0).
-  The 2.5 code appears to use its own codec instead, so we ask bilibili whether theirs derives from it.
-- **IndexTTS may require its licence text in the voice pack**, because its terms treat generated audio as
-  derived from the model.
+- **IndexTTS 2.5 was tested and isn't needed** (2026-12-22). In a blind test of 84 clips, Qwen3-TTS had the most
+  usable takes (9 of 12; the best IndexTTS method had 7 of 12) and sounded the most like Nessa.
+- **Happy lines were Qwen's weak spot, now fixed** (2026-12-22). A second blind test picked two new samples: one for
+  excited lines (all 6 usable) and one for warm, happy lines (5 of 6).
 - **Ruled out: Mozilla Common Voice.** Its terms forbid cloning or imitating any speaker's voice.
 - **Not to be used as a sample: the Ovani voice pack** from M3. Its terms forbid AI training.
 
