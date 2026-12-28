@@ -10,7 +10,7 @@
 
 ## Billing and Supporter Tiers
 
-**Patreon billing is still paused**, and it stays paused until there's a first, small demo to ship. MGA is a long-term project, and there's no date for that yet.
+**Billing is paused on both Patreon and SubscribeStar**, and it stays paused until there's a first, small demo to ship. MGA is a long-term project, and there's no date for that yet.
 
 The tier rework from November's list is done: four tiers, the same on Patreon and SubscribeStar.
 
@@ -72,7 +72,7 @@ The Core body also has built-in underwear now. A check on every export measures 
 
 ## Milestone 3: She Moves
 
-*Video: Nessa walking, jogging, running, crouching and climbing in the parkour test level. It's in the Discord, Patreon and SubscribeStar posts of this report.*
+*Video: Nessa walking, jogging, running, crouching and climbing in the parkour test level. It's in the Discord post of this report.*
 
 The stand-in mannequin animations are gone from her walk and run. **Nessa now moves with Motion Matching:** instead of blending a few fixed loops, the game searches a library of captured movement many times a second for the pose that best fits where she's heading. The library is the Gamma Studio set bought in November, with **216 clips** moved onto her skeleton.
 
