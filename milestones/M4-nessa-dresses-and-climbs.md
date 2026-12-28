@@ -1,13 +1,12 @@
 # CoreX-M4 — Nessa Dresses and Climbs
 
-> **Status 2026-12-19: scope agreed with Peter.** Nothing here has started. M4 begins after
-> [M3](M3-nessa-moves-and-speaks.md) closes and the UE 5.9 upgrade
-> ([#60](https://github.com/Aridecan/mgaPub/issues/60)) is done.
+> **Status 2026-12-28: CURRENT.** [M3](M3-nessa-moves-and-speaks.md) closed today, and the UE 5.9 upgrade
+> ([#60](https://github.com/Aridecan/mgaPub/issues/60)) is done. Scope agreed with Peter 2026-12-19.
 >
 > Three goals: **one code-heavy, one art, one pipeline** (Peter, 2026-12-19, reworded 2026-12-22). M4's code-heavy goal is
-> movement.
+> movement, plus the camera (added 2026-12-28).
 >
-> Once work starts, this is a living tracking doc: check items off as they land.
+> This is a living tracking doc: check items off as they land.
 
 ## One-line goal
 
@@ -27,7 +26,7 @@ restraints, and speaks lines that came out of our own voice pipeline.**
 
 ---
 
-## Goal 1 — Movement: ledges and restraints
+## Goal 1 — Movement: ledges, restraints and the camera
 
 ### Ledges: Definition of Done
 
@@ -77,8 +76,29 @@ These belong to the restraint type, so they're the same in every tier.
 - **Chained ankles:** try lower speed plus stride warping first. If that looks wrong, use short-step
   clips in their own pose database.
 
+### Camera: Definition of Done
+
+Added by Peter, 2026-12-28: **all three on-foot modes**. The camera only orbits and zooms today, and any other framing
+means editing the Blueprint. The design is in
+[TB — Control State Machine](../technical-briefs/TB-control-state-machine.md).
+
+- [ ] **First Person:** the view from her eyes, with nothing of her own head or hair in the way.
+- [ ] **Third Person Direct:** the camera can be moved off centre, up, down and sideways, while the camera-adjust
+      control is held (`Alt` + mouse, LB + right stick). It then stays there relative to her as she turns.
+- [ ] **Third Person Pointer:** free cursor, right-drag to orbit, and WASD relative to the camera. The camera holds its
+      direction while she turns.
+- [ ] **Two separate switches:** First Person ↔ Direct, and Pointer on or off. Each mode has its own control set, and all
+      of it can be rebound.
+- [ ] **Movement looks right in every mode**, including Motion Matching when she moves sideways or backwards.
+- [ ] **Core stays covered in First Person**, looking straight down.
+- [ ] **No Blueprint edit is needed** to frame a dev-report shot, including her face up close.
+
+**Click to move and click to interact are not in M4** (Peter, 2026-12-28). Finding a path to the clicked spot needs
+navigation, which is out of M4 too.
+
 **Done when**, in a packaged build, she climbs a high ledge, hangs from it and drops, and walks and turns
-in each restraint without her feet sliding or her wrists drifting apart.
+in each restraint without her feet sliding or her wrists drifting apart. The player can switch between all three camera
+modes while she moves.
 
 ---
 
@@ -208,6 +228,7 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 
 - **Movement:** pipe and ladder climbing (M5), vaults, wall-kicks, rolls, swinging, sprint, foot placement on
   stairs and slopes.
+- **Camera:** the drone's battery, damage and widgets, vehicle cameras, click to move and click to interact.
 - **Restraints:** applying, escaping or struggling, grappling, feet tied together, a Spicy restraint item (it
   would work the same way as the SuperSpicy one).
 - **Clothes:** high heels, hats, animated dressing, taking damage in play (durability, hits, repair; the look on the fitted top is in), pockets, extra Spicy garments, clothes that press
@@ -233,6 +254,7 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
 | **6** | High mantle and ledge hang ([#69](https://github.com/Aridecan/mgaPub/issues/69)) | Split: Claude writes the C++, Peter the editor work | 1 |
 | **7** | Voice pipeline ([#70](https://github.com/Aridecan/mgaPub/issues/70)) | Claude drives, Peter picks the voice and the takes | 1 |
 | **8** | Restraints and the tier animation set ([#71](https://github.com/Aridecan/mgaPub/issues/71)) | Split | 1 and 6; 4 and 5, because restraints are clothing |
+| **9** | Camera modes and their control sets ([#78](https://github.com/Aridecan/mgaPub/issues/78)) | Split: Claude writes the C++, Peter the Blueprint and input assets | Nothing. Direct first, then First Person, then Pointer |
 
 ### First-week tests
 
@@ -266,6 +288,7 @@ M4 is bigger than M3. Cut in this order:
 3. Sideways movement on a ledge.
 4. The second hairstyle. The base is then less well proven.
 5. Wrists cuffed in front. Behind the back is the harder case, so keep that one.
+6. Pointer mode (place in this order proposed, not agreed). Nothing else in M4 needs it.
 
 ### Risks
 

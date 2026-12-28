@@ -1,12 +1,14 @@
 # CoreX-M3 — Nessa Moves and Speaks
 
-> **Status 2026-12-14: scope agreed with Peter. In progress:** the nightly bake runs on Katana
-> (submitting from 12-16), and the face tool is chosen (Epic's solver plus our own remap to
-> ARKit, baked; working on `newbase53`).
+> **Status: COMPLETE 2026-12-28.** Closing build `0.1.0-cxm3.136`: the second scheduled weekly release in a row with no
+> hands on it, after `0.1.0-cxm3.130` on 12-21. Peter confirmed no foot sliding in the packaged build and no stale
+> terrain sections in a fresh sync. Stride warping moved to [M4](M4-nessa-dresses-and-climbs.md)'s first week. Next is
+> M4. Scope agreed 2026-12-14.
+>
 > Two goals: the **weekly build pipeline**, all the way to posted download links, and **character
 > animation**, body and face. Items that didn't make it stay in [M3 candidates](M3-candidates.md).
 >
-> This is a living tracking doc: check items off as they land.
+> Kept as a record.
 
 ## One-line goal
 
@@ -30,8 +32,9 @@ Submit → bake → build → check → upload → post.
 
 ### Definition of Done
 
-- [ ] **Nightly terrain bake and submit** on Katana: the Mesh Partition compiled sections, in a
+- [x] **Nightly terrain bake and submit** on Katana: the Mesh Partition compiled sections, in a
       numbered changelist, with watchdog restarts ([#45](https://github.com/Aridecan/mgaPub/issues/45)).
+      Every scheduled night since 12-19 has passed.
 - [x] **The weekly schedule makes a release.** Cron runs `SCOPE=Release` with `PUBLISH` on. It used to
       run `Quick`, which produces nothing installable
       ([#23](https://github.com/Aridecan/mgaPub/issues/23)). It starts only after that night's bake
@@ -42,16 +45,18 @@ Submit → bake → build → check → upload → post.
       delete older uploads. The releases share stays the master copy.
 - [x] **SuperSpicy is refused by the upload script itself**, including its language packs. The script
       stops if one is ever handed to it.
-- [ ] **SuperSpicy gets its own weekly list**, posted only to the free `#superspicy-builds-weekly`
+- [x] **SuperSpicy gets its own weekly list**, posted only to the free `#superspicy-builds-weekly`
       channel (SuperSpicy role) and tagged with the build it needs. Never linked or mentioned from the
       paid channels or the Patreon and SubscribeStar text (Peter, 2026-12-15).
 - [x] **Release notes are generated** from `manifest.txt` and the release-notes template. Changelist
       text is included **only** from lines marked `[notes]`, so story spoilers can't leak through a
       submit description. With no marked lines, the notes say so in one generic line.
-- [ ] **CI posts the link and notes** to Discord `#tester-builds` and `#og-tester-releases`, and
-      writes the Patreon and SubscribeStar text for Peter to paste.
-- [ ] **Failure posts nothing.** If the bake, the audit, the acceptance matrix or the upload fails,
-      supporters see nothing and Peter gets a private alert naming the step.
+- [x] **CI posts the link and notes** to Discord `#tester-builds` and `#og-tester-releases`, and
+      writes the Patreon and SubscribeStar text for Peter to paste. **2026-12-28:** notes now count from the last
+      announced build (P4 CL 382), after #136 listed 2 of 8 changes.
+- [x] **Failure posts nothing.** If the bake, the audit, the acceptance matrix or the upload fails,
+      supporters see nothing and Peter gets a private alert naming the step. Seen working on
+      failed builds #123 and #128.
 
 **Done when:** two weekly builds in a row go from submit to a working link with no hands on them, and
 a fresh sync of the editor shows no stale terrain sections.
@@ -94,12 +99,12 @@ a fresh sync of the editor shows no stale terrain sections.
       implements Pose Search's trajectory-predictor interface by re-running GMC's grounded movement
       maths forward; `ABP_FemaleBase` generates and draws the path, checked in PIE. Trap: the GMC
       component isn't findable at Initialize Animation, so the predictor finds it itself on first use.
-- [ ] **Walk, run and crouch run on Motion Matching**, with a pose database per stance. Crouch
+- [x] **Walk, run and crouch run on Motion Matching**, with a pose database per stance. Crouch
       includes the GMC side: input, lower capsule, speed, and a check for headroom before standing.
       **2026-12-16:** walk and jog on Motion Matching (P4 CL 317; the clips needed Force Root Lock),
       crouch done (CL 318: `UAridGGmcMovementComponent`, `E_Postures` on Posture Up/Down, a second
-      database), footstep notifies on every clip (CL 319). **Open:** the run gait (383 cm/s) is in
-      the database but no input asks for it yet.
+      database), footstep notifies on every clip (CL 319). The run gait got its input
+      in CL 328.
 - [ ] **Motion Matching polish:** play-rate range on the Motion Matching node; Nessa's 0.941 scale
       against the clips' speeds; snap a half-pushed stick to walk or jog (speeds read from the
       movement component, never hard-coded, so a run skill can raise them); a key for the run gait;
