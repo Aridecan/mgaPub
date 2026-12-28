@@ -155,11 +155,12 @@ This produces **21 regions** (13 centre-line regions + 8 with L/R splits = 13 + 
 - Undressing requires free hands (same hand cost as dressing that garment)
 - **Layer order enforcement:** Outer layers must be removed before inner layers. To remove a base layer shirt, the player must first remove any mid and outer layer garments covering the same region
 - Undressing takes real time with the same complexity-based time cost as dressing
-- **Forced undressing (combat):** Enemies with the Rending skill or equivalent can forcibly remove clothing. Forced removal bypasses normal time cost but is contested against Wardrobe Warding. See [Wardrobe Warding](../../mgaPriv/mechanics/skills/wardrobe-warding.md) and [Rending](../../mgaPriv/mechanics/skills/rending.md)
+- **Core (2026-12-27):** undressing down to underwear needs a **private location**, and isn't possible while restrained or captured. Elsewhere, the wardrobe swaps one outfit for another. Spicy can lift the location limit
+- **Forced undressing (combat, Spicy):** Enemies with the Rending skill or equivalent can forcibly remove clothing. Forced removal bypasses normal time cost but is contested against Wardrobe Warding. See [Wardrobe Warding](../../mgaPriv/mechanics/skills/wardrobe-warding.md) and [Rending](../../mgaPriv/mechanics/skills/rending.md)
 - When a garment is removed, its pockets deregister from the inventory system. Any items in those pockets remain inside the garment — they travel with the garment, not with Meghan. If the garment is dropped, the pocket contents go with it
 
 **Success:** Garment is in hand, pockets deregistered, layer stack updated
-**Failure:** Outer layer blocking removal, not enough free hands
+**Failure:** Outer layer blocking removal, not enough free hands, or (Core) the location isn't private
 
 ---
 
@@ -222,7 +223,7 @@ A hit to the front torso while the coat is open skips the coat entirely and casc
 - **On garment destruction (0% durability):** Pockets are destroyed. All remaining contents drop. Reservations are cleared. The garment no longer exists
 
 **Success:** Pockets registered and functional; items stored and retrievable; viability thresholds enforced
-**Failure:** Pocket below viability threshold (contents drop), pocket blocked by closed outer layer, garment destroyed
+**Failure:** Pocket below viability threshold (contents drop), pocket blocked by closed outer layer, garment destroyed (Spicy)
 
 ---
 
@@ -278,11 +279,11 @@ Each combination of attack damage type and garment cloth type defines how much o
 
 **Blunt is always 0% bypass** — fabric does not tear from blunt force; it transmits through. Slashing and piercing bypass hardness to varying degrees depending on cloth type. Leather resists cutting better than cotton. Kevlar-weave resists both.
 
-**Overflow on destruction:** If a layer is destroyed mid-hit (durability reaches 0), any durability damage that exceeded the remaining durability is added to the passthrough for the next layer. Destroying a layer is not cheaper for the attacker.
+**Overflow at zero durability:** If a layer reaches 0 mid-hit (worn out in Core, destroyed in Spicy), any durability damage that exceeded the remaining durability is added to the passthrough for the next layer. Finishing off a layer is not cheaper for the attacker.
 
 ```
 Example — coat has 3 durability remaining, takes 7.5 durability damage:
-  Coat destroyed. Overflow = 7.5 - 3 = 4.5
+  Coat reaches 0. Overflow = 7.5 - 3 = 4.5
   Passthrough to next layer = original passthrough + 4.5
 ```
 
@@ -291,7 +292,7 @@ Example — coat has 3 durability remaining, takes 7.5 durability damage:
 - Chemical damage sources (gas fields, liquid splashes) target specific cloth types
 - While in a chemical field, the attack reapplies every tick (~0.5 seconds)
 - Each tick runs through the same pipeline with a small damage amount
-- A "cotton dissolvent" gas has near-100% hardness bypass against cotton, minimal bypass against leather — the leather coat protects while the cotton shirt underneath dissolves if exposed
+- A "cotton dissolvent" gas has near-100% hardness bypass against cotton, minimal bypass against leather — the leather coat protects while the cotton shirt underneath is ruined if exposed (it wears out in Core and dissolves in Spicy)
 - Chemical DOT continues as long as the character remains in the field
 
 **Clothing modifier examples:**
@@ -301,7 +302,7 @@ Example — coat has 3 durability remaining, takes 7.5 durability damage:
 | 0.5 | Clothing-gentle — rubber baton, restraint tool |
 | 1.0 | Default — no special effect on clothing |
 | 1.25 | Slightly clothing-aggressive |
-| 2.0+ | Clothing-destroying — designed to strip defences; connects to Rending skill and curse weapon systems |
+| 2.0+ | Clothing-destroying **(Spicy)** — designed to strip defences; connects to Rending skill and curse weapon systems |
 
 **Cascade example — full walkthrough:**
 
@@ -518,8 +519,8 @@ For directional AoE, zone surface percentages are recalculated across only the a
 
 - Each time a garment is washed/laundered, its **max durability** drops by approximately 1%
 - This is permanent. No repair, no skill, no NPC can restore lost max durability from laundering
-- A garment washed 20 times has a max durability of ~80%. Even at full repair, it shows 20% dissolution visually
-- Eventually, laundering alone makes clothing unwearable — a garment washed 90+ times is approaching its wearability threshold even without combat damage
+- A garment washed 20 times has a max durability of ~80%. Even at full repair, it shows 20% wear visually
+- Eventually, laundering alone finishes a garment — after 90+ washes it barely protects, and no repair can fix it, so it's time to buy a new one. This is why clothes still need replacing in Core
 - This is the baseline economic driver: clothing wears out through normal life, independent of combat
 
 **Track 2 — Combat damage (partially repairable):**
@@ -536,36 +537,73 @@ effective_max = max_durability - permanent_combat_loss
 
 Both tracks ratchet independently. An old, frequently-repaired shirt has low max durability from washing AND accumulated permanent combat loss from repairs.
 
-**Visual representation — dissolve shader:**
+**Visual representation — one damage mask, two looks (2026-12-27):**
+
+- **Core:** the mask blends the fabric to a dark **dirt or soot palette colour**. The garment keeps its full shape. The colour must not be close to a skin tone, so a patch can't be mistaken for a hole
+- **Spicy:** the same mask cuts the fabric away (the dissolve)
+- **Each garment has two materials, built from one master.** They differ in two ways, so a Core garment can't show a hole even if one of them is set wrong:
+
+| | Core | Spicy |
+|---|---|---|
+| **Blend mode** | **Opaque**: ignores alpha completely | **Masked**: can cut pixels away |
+| **`DamageCutsAlpha`** (static switch) | Off | On |
+
+- The Spicy material is a child instance that overrides both settings. [Resolve Asset Override](../gdd/content-and-dlc.md#asset-overrides-tier-substitution) swaps it in, so the version that cuts holes ships only with Spicy
+- Opaque is also slightly cheaper to draw. It means Core garments can't use alpha for lace, mesh or cut-outs; those have to be modelled or painted
+- **One exception in Core:** the transformation sweep and the scanner hide clothes pixel by pixel, which Opaque can't do. While one of them runs, the garment switches to a Masked reveal instance with `DamageCutsAlpha` still off, then switches back
+
+**How the mask works:**
 
 - Each clothing material includes a **Perlin noise texture** (or procedural noise node in the material graph)
-- A `DamageState` parameter drives a threshold against the noise
-- Pixels where the noise value falls below the threshold have their alpha set to 0 — producing a torn, dissolved appearance
-- This is a binary on/off per pixel, so clothing uses the **Masked** blend mode (Opacity Mask + clip), **not Translucent**. Translucent would give up depth writes, correct sorting and AO/SSR, and would ghost under TSR. The same Opacity Mask also carries the transformation-sweep and scanner terms; see [FB — Layer-Reveal Effects](../feature-briefs/FB-layer-reveal-effects.md)
-- The inverse-hull outline shell must evaluate the **same** dissolve mask (same noise seed, same UVs), or torn regions leave floating outlines. Holes also expose the garment's inner face, so cloth is two-sided or has an inner shell
+- Each garment can also have hand-drawn **damage lines**, which decide where damage starts (see below)
+- `DamageState` drives a threshold against the lines and noise combined. At 0 nothing is damaged; at 1 everything is
+- Pixels past the threshold are damaged: dirt-coloured in Core, alpha 0 in Spicy, which gives a torn, dissolved appearance
+- The Spicy cut is a binary on/off per pixel, so Spicy clothing uses the **Masked** blend mode (Opacity Mask + clip), **not Translucent**. Translucent would give up depth writes, correct sorting and AO/SSR, and would ghost under TSR. The transformation sweep and scanner use an Opacity Mask too, in both tiers; see [FB — Layer-Reveal Effects](../feature-briefs/FB-layer-reveal-effects.md)
+- The inverse-hull outline shell must use the **same** switch and mask (same damage lines, same noise seed, same UVs), or in Spicy torn regions leave floating outlines. Holes also expose the garment's inner face, so cloth is two-sided or has an inner shell
 - `DamageState` is derived from the garment's current condition: `DamageState = 1.0 - (current_durability / 100)`
-- The noise is per-object instance — different instances of the same shirt tear in different patterns
-- The dissolve integrates with the existing material system: the Perlin noise result multiplies against the primary texture's alpha channel. The cel shader, definition texture, and inverse hull outlines all respond naturally to the remaining mesh
+- The noise is per-object instance — different instances of the same shirt get dirty, or tear, in different patterns
+- In Spicy, the dissolve integrates with the existing material system: the Perlin noise result multiplies against the primary texture's alpha channel. The cel shader, definition texture, and inverse hull outlines all respond naturally to the remaining mesh
+
+**Damage lines — drawing where a garment wears first (Peter, 2026-12-27):**
+
+1. **Draw** simple lines on the garment's normal UVs (UV0), wherever it should wear first: seams, knees, elbows, hems. A brighter line fails sooner than a grey one, so one drawing can hold several stages
+2. **Pack:** the texture packing script measures each pixel's distance to the nearest line and writes a falloff: full value on the line, fading to 0 further away. The result goes in **SARE.R**, which cloth doesn't otherwise use, so there's no extra texture. The falloff width is a setting per garment
+3. **Break up:** the material roughens the falloff with the noise, so damage spreads from the lines with ragged edges instead of as a smooth tube:
+
+```
+order   = LineField + (Noise - 0.5) * Breakup
+damaged = order > threshold      // threshold drops as DamageState rises
+```
+
+- **Both tiers use the same lines:** dirt and scuffs follow them in Core, tears in Spicy
+- **A garment with no lines leaves SARE.R at 0** and wears by noise alone
+- **UV seams:** the falloff stops at the edge of a UV island, so a line along a seam is drawn on both sides. If that gets tedious, the script can measure distance across the mesh instead
+- **Mirrored UVs** repeat the lines on both sides, such as both sleeves. Noise based on position on the body keeps the two from matching exactly
+- **Pacing:** 50% damage won't automatically cover 50% of the cloth, so the threshold needs tuning
 
 **Visual stages:**
 
-| Durability | Visual |
-|------------|--------|
-| 100–80% | Near pristine; minimal visible wear |
-| 80–50% | Visible fraying, small holes, worn edges |
-| 50–30% | Significant dissolution; large torn sections |
-| 30–10% | Barely holding together; mostly dissolved |
-| Below wearability threshold | Drops from body |
-| 0% | Destroyed — object ceases to exist |
+| Durability | Core | Spicy |
+|------------|------|-------|
+| 100–80% | Near pristine; minimal visible wear | Same |
+| 80–50% | Scuffs, dust, frayed edges | Visible fraying, small holes, worn edges |
+| 50–30% | Large dirt and scorch patches | Significant dissolution; large torn sections |
+| 30–10% | Mostly filthy and dull | Barely holding together; mostly dissolved |
+| Below wearability threshold | Stays on | Drops from body |
+| 0% | Worn out: stays on, no protection until repaired | Destroyed — object ceases to exist |
 
 ---
 
-### UC7 — Clothing Destruction
+### UC7 — Worn-Out and Destroyed Clothing
 
 **Actor:** The combat system / damage cascade
 **Goal:** Handle the consequences when a garment reaches its durability limits
 
-**Two destruction stages:**
+**Core: worn out, not destroyed (2026-12-27).** At zero durability the garment stops absorbing damage, and hits pass to
+the next layer. It stays on, can't be removed by damage, and works again after repair. Pockets fail at the same
+thresholds in every tier. Damage shows as dirt, soot and scorch marks (see UC6). The two stages below are added by Spicy.
+
+**Two destruction stages (Spicy):**
 
 **Stage 1 — Unwearable (durability drops below wearability threshold):**
 
@@ -585,7 +623,7 @@ Both tracks ratchet independently. An old, frequently-repaired shirt has low max
 - The garment cannot be repaired, recovered, or reconstructed
 - The layer stack updates — the next inner layer is now exposed to direct damage cascade
 
-**Pocket failure sequence (staged warnings):**
+**Pocket failure sequence (staged warnings; pockets in every tier, garment stages in Spicy):**
 
 Pockets fail independently as durability drops through their viability thresholds. This gives the player staged feedback before the garment itself drops:
 
@@ -601,18 +639,18 @@ At 28 durability — side pocket fails, contents drop
 At 12 durability — inner pocket fails, contents drop
   → Escalating warning
 
-At 8 durability — coat unwearable, drops to ground
+At 8 durability — (Spicy) coat unwearable, drops to ground
   → Coat exists as a world object; repairable
 
-At 0 durability — coat destroyed
-  → Gone permanently
+At 0 durability — Core: coat worn out, stays on, no protection until repaired
+                  Spicy: coat destroyed, gone permanently
 ```
 
-**Layer cascade on destruction:** When a garment is destroyed or drops mid-combat, the damage cascade for subsequent hits skips that layer. If the coat is gone, the next hit starts at the skirt.
+**Layer cascade:** When a garment is worn out (Core), or is destroyed or drops (Spicy) mid-combat, the damage cascade for subsequent hits skips that layer. If the coat is out of action, the next hit starts at the skirt.
 
 **Overflow on the destroying hit:** Any durability damage that exceeded the garment's remaining durability is added to the passthrough for the next layer on the same hit (see UC5).
 
-**Content tiers — the Core damage floor (2026-10-30):** Damage, degradation and destruction run in every tier; the mechanics do not change with installed DLC. **In Core, underwear cannot be damaged**: the cascade treats the underwear layer as the floor, so its durability never drops, it never becomes unwearable or destroyed, and it cannot be removed by damage. Any passthrough that reaches it goes to the body as normal (see UC5). **Every Core underwear garment must itself meet the Twitch VTuber minimum-cover standard**, so a character stripped down to the floor is still stream-safe. Spicy lifts the floor and underwear takes damage like any other layer. See [Content & DLC](../gdd/content-and-dlc.md) → Content Tiers.
+**Content tiers:** this replaces the Core damage floor of 2026-10-30. Every Core underwear garment must still meet the Twitch VTuber minimum-cover standard, because players can undress her in private places. See [Content & DLC](../gdd/content-and-dlc.md) → Content Tiers.
 
 ---
 
@@ -642,7 +680,7 @@ The proposed approach uses Unreal Engine's cloth simulation to generate the unwo
 - Performance cost of running a brief cloth sim every time clothing is dropped or placed
 - Whether the settled state can be cached per surface type to avoid re-simulation
 - Whether a small library of pre-baked settled states per garment category (shirt, pants, coat, etc.) is more practical than live simulation
-- How the dissolve shader (damage state) reads on a settled/crumpled mesh — does the Perlin noise still produce convincing tear patterns on irregular geometry?
+- How the damage mask reads on a settled/crumpled mesh — does the Perlin noise still produce convincing dirt and tear patterns on irregular geometry?
 
 **Fallback:** If live cloth sim proves too expensive, generic settled shapes by garment category (folded shirt, folded pants, crumpled coat, etc.) with material instance colouring provide visual variety at fixed asset cost.
 
@@ -670,7 +708,7 @@ The proposed approach uses Unreal Engine's cloth simulation to generate the unwo
   - Permanent combat loss (repair history reduces resale value — visible wear)
   - Pocket viability status
 - A pristine garment sells for a significant fraction of its purchase price. A heavily worn, repeatedly repaired garment sells for very little
-- Destroyed clothing (0% durability) cannot be sold — it no longer exists
+- Worn-out clothing (0% durability, Core) can be sold only for scraps or repaired first. Destroyed clothing (Spicy) cannot be sold — it no longer exists
 
 **Economic pressure:** Clothing is a recurring cost (documented in [Core Loop](../gdd/core-loop.md)). Combat damages garments; laundering degrades them over time. The player must budget for wardrobe replacement alongside rent, food, and tuition. Higher-quality clothing lasts longer and absorbs more damage, but costs more upfront — a genuine investment decision.
 
@@ -730,7 +768,8 @@ The better tailor reruns every ledger entry at their quality level. Any entry wh
 
 - **Laundering wear is unrepairable.** Tailoring addresses combat damage only. Max durability lost to washing cannot be restored by any means
 - **Never 100%.** Even a near-perfect tailor leaves some permanent loss per repair. The minimum permanent loss per repair event is always > 0
-- **Garment must be above 0% durability.** Destroyed clothing cannot be repaired — it no longer exists. Clothing below the wearability threshold but above 0% can be repaired
+- **Core:** a worn-out garment at 0% can be repaired, but it **costs the same as buying that garment new**, and it still never comes back to 100%: laundering wear and the permanent loss from each repair both apply. Buying new is usually the better deal, so repairing from 0% is for something Meghan is fond of or can't replace. Doing it herself costs the same in materials
+- **Spicy: the garment must be above 0% durability.** Destroyed clothing cannot be repaired — it no longer exists. Clothing below the wearability threshold but above 0% can be repaired
 - **Repair takes time.** Complexity and damage severity determine repair duration. The world does not pause during NPC repairs — Meghan drops off the garment and picks it up later, or waits
 - **NPC tailors vary.** Tailors around the city have different quality levels. Finding a 90% tailor is a meaningful discovery. The best tailors may require reputation, referrals, or higher prices
 - **Self-repair:** Meghan can invest in the Tailoring skill to repair her own clothing. This saves money but costs time and skill investment. Most players will hire NPCs for routine repairs
@@ -781,7 +820,7 @@ The shirt is aging through both tracks. Eventually it will be replaced.
 - Clothing modifier values — calibration pass for all weapon and attack types
 - Clothing shop inventory and pricing — economic balance pass
 - NPC tailor locations and quality levels — world design pass
-- Dissolve shader — Perlin noise parameters, visual threshold tuning, interaction with definition texture
+- Damage mask — Perlin noise parameters, line falloff width and `Breakup` strength, Core dirt colours, visual threshold tuning, interaction with definition texture
 - Cloth sim freeze for unworn mesh — technical investigation (performance, caching, fallback)
 - ~~Whether clothing damage from a hit is localised to a body region or distributed across all worn regions~~ — **confirmed: localised per body zone**
 - ~~Whether the open/closed state of a garment affects its absorption % or hardness~~ — **confirmed: opening removes the garment from front hit zones entirely; back zones remain protected**

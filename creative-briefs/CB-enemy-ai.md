@@ -507,7 +507,7 @@ Architecture decisions — navigation approach, decision system implementation, 
 
 6. **Looting takes real time.** The player is interacting with a world container in the live world — no pause, no safe menu. Other NPCs can interrupt, combat can resume, and time spent looting is time not spent doing something else. Thorough looting of a fully equipped NPC takes longer than grabbing one item and running
 
-7. **What the NPC was wearing is lootable but in its current state.** A kevlar vest that absorbed 30 hits during the fight is a damaged kevlar vest. The player gets exactly what survived the combat, not a fresh version. This connects to the repair system — a looted damaged jacket can be repaired by a tailor, but it's not free gear in pristine condition
+7. **What the NPC was wearing is lootable but in its current state.** In Core that means gear and outerwear, such as jackets, vests and boots; nobody unconscious or restrained is undressed. Spicy opens the rest. A kevlar vest that absorbed 30 hits during the fight is a damaged kevlar vest. The player gets exactly what survived the combat, not a fresh version. This connects to the repair system — a looted damaged jacket can be repaired by a tailor, but it's not free gear in pristine condition
 
 **What the player experiences:** Loot is real. Before a fight, the player can observe what an NPC is carrying — that rifle, that jacket, those magazines — and decide whether the engagement is worth it for what they'd get. During the fight, every round the NPC fires is a round the player won't find. After the fight, the body has exactly what's left. There are no magical drops, no "kill rat, find sword" moments. A street thug has a knife and a cheap phone. A corporate security operator has body armour, a sidearm, spare mags, a comms unit, and an ID card that might open doors elsewhere. The loot tells you who the NPC was.
 
@@ -528,7 +528,7 @@ Architecture decisions — navigation approach, decision system implementation, 
 
    | Faction | Search depth | Disposition |
    |---------|-------------|-------------|
-   | **Gang members** | Thorough — strip weapons, check pockets, may strip clothing if valuable or to prevent concealed items | Check STALKER report on Meghan's skills. If she's valuable (good combat skills, useful abilities), route her to the black market pipeline for sale. If not worth the trouble, take what's valuable and leave her restrained |
+   | **Gang members** | Thorough — takes weapons, tools, cash and jackets. Spicy: may take clothing | Guess her worth from an outdated STALKER copy, how she fought and her notoriety with this gang. If she looks worth it, take her to the base, where fresh data and the market decide. If not, take what's valuable and leave her there. See [CB-failure-pipeline](CB-failure-pipeline.md) UC1b |
    | **Corporate security** | Professional — confiscate all equipment, catalogue items, standard restraint protocol | Detain for interrogation or hand over to authorities. Corporate protocol — documented, procedural |
    | **Police / law enforcement** | Standard arrest procedure — weapons removed, restraints applied, rights equivalent | Arrest and process. Equipment held as evidence |
    | **Bounty hunters** | Thorough — they know the job. Strip weapons, check for concealed items, apply professional restraints | Deliver to their client. Meghan is the bounty — she gets transported |
@@ -561,11 +561,11 @@ Architecture decisions — navigation approach, decision system implementation, 
 3. **KO'd NPCs eventually recover.** If the player leaves without securing or looting:
    - The NPC regains consciousness after a period
    - They wake up groggy — reduced combat effectiveness, disoriented
-   - They have whatever inventory the player left them. If looted of weapons, they're unarmed. If stripped of clothing, they're in whatever remains
+   - They have whatever inventory the player left them. If looted of weapons, they're unarmed. If their jacket or boots were taken (Spicy: any clothing), they're in whatever remains
    - They assess their situation: are allies nearby? Is the threat gone? Is their equipment missing?
 
 4. **Post-recovery NPC behaviour depends on faction and situation:**
-   - **Gang member:** regroups with allies if possible, reports what happened to leadership, may seek revenge or avoid the area. A gang member who was stripped and humiliated may become a recurring hostile
+   - **Gang member:** regroups with allies if possible, reports what happened to leadership, may seek revenge or avoid the area. A gang member who was robbed and humiliated may become a recurring hostile
    - **Corporate security:** reports the breach, triggers facility alert escalation, replacement guards are dispatched. The facility learns from the incursion
    - **Police:** calls for backup, files a report, the player may gain a wanted status or investigation flag
    - **Solo NPC (street thug, random encounter):** retreats to safety, avoids the area for a while. May or may not remember the player's face for future encounters
@@ -709,6 +709,13 @@ The AI tracks a rolling window of action effectiveness history — the last N at
 - No explicit "don't do this" rules — the math handles adaptation
 
 **Cross-encounter memory** (Nemesis-style) is considered for bounty targets and named NPCs: enemies remember what happened in previous encounters and develop persistent adaptations (e.g. an enemy who was grappled develops counter-grapple behaviour; an enemy beaten by ice magic develops fire resistance tactics). This is an enhancement beyond per-encounter tracking — see Open Items.
+
+**Faction memory of Meghan (Peter, 2026-12-27):** each faction keeps its own view of her, built from what its members see and report back: fights won and lost, who she beat, raids and escapes. As her notoriety with a gang rises:
+
+- its crews are more likely to judge her worth taking in ([CB-failure-pipeline](CB-failure-pipeline.md) UC1b)
+- it moves its bases more often
+
+Only what gets reported counts, and reports can be wrong. If crew members are found knocked out after a fight with Meghan, the gang credits her, whoever did it.
 
 ### Street Demographics
 

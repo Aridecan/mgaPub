@@ -192,7 +192,7 @@ A second texture carries surface property data in packed channels (acronym from 
 
 | Channel | Role |
 |---------|------|
-| **R** | **S**ubsurface scattering mask / intensity |
+| **R** | **S**ubsurface scattering mask / intensity. On cloth: damage lines, see [CB — Clothing](../creative-briefs/CB-clothing.md) UC6 |
 | **G** | **A**mbient occlusion |
 | **B** | **R**oughness |
 | **A** | **E**mission boost |

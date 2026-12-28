@@ -58,8 +58,8 @@ Failure is not mission-ending. A failed disarm triggers the trap's payload — c
 5. **Resolution** — all critical components neutralised = trap disarmed. The mechanism goes inert. The path is permanently safe (for return trips, allies, etc.)
 
 6. **Failure** — wrong action or wrong sequence triggers the trap's payload:
-   - Clothing damage (the prologue establishes this as the primary trap consequence)
-   - Restraint activation (automated restraint devices — enters the restraint escape flow)
+   - Clothing damage (the Spicy prologue route establishes this): wear in Core, destruction in Spicy
+   - Restraint activation (automated energy tethers in Core — enters the restraint escape flow)
    - CP damage (combat traps in high-security areas)
    - The trap fires but the mission continues. The player deals with the consequence and moves on
 
@@ -148,10 +148,10 @@ Failure is not mission-ending. A failed disarm triggers the trap's payload — c
 
    | Payload Type | Consequence | Recovery |
    |-------------|-------------|----------|
-   | **Blade / cutting** | Clothing damage to exposed zones; durability reduction follows the clothing cascade (CB-clothing). If clothing is already damaged, may destroy garments | Repair (Tailoring) or replace |
-   | **Restraint** | Automated restraint device activates — enters the restraint escape flow (CB-restraint-escape). Player must escape before continuing | Escape Artist skill + restraint escape minigame |
+   | **Blade / cutting** | Clothing damage to exposed zones; durability reduction follows the clothing cascade (CB-clothing). In Core this is wear; in Spicy it may destroy garments that are already damaged | Repair (Tailoring) or replace |
+   | **Restraint** | Automated energy tethers in Core — enters the restraint escape flow (CB-restraint-escape). Player must escape before continuing | Escape Artist skill + restraint escape minigame |
    | **Shock / electrical** | CP damage + brief stagger; clothing damage to contact zone | CP recovery (natural or Meditation) |
-   | **Chemical** | DoT to specific cloth types (CB-clothing chemical damage); may degrade clothing over time if not removed | Remove affected garment or wait for dissipation |
+   | **Chemical** | DoT to specific cloth types (CB-clothing chemical damage); wears clothing over time (Spicy: can destroy it) | Leave the area, change in a private place, or wait for dissipation |
    | **Alert** (electronic traps in networked facilities only) | Facility alert level increases (CB-enemy-ai UC11); does NOT directly summon enemies but raises readiness | Proceed with higher alert level; no reset |
 
 2. **No instant mission failure.** The trap consequence is a setback, not a game-over. The player absorbs the damage/restraint/alert and continues. This matches the broader design philosophy — failure creates gameplay (restraint escape, clothing replacement, alert management), not a reload screen

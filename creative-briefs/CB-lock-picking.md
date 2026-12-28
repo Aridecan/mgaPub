@@ -13,7 +13,7 @@ Both systems use soft skill gates — any lock is attemptable at any skill level
 - [Lock Picking](../../mgaPriv/mechanics/skills/lock-picking.md) — concentric ring minigame detail, skill progression, tool requirements
 - [Escape Artist](../../mgaPriv/mechanics/skills/escape-artist.md) — restraint escape flow, material branching, tool recovery
 - [Binding](../../mgaPriv/mechanics/skills/binding.md) — grapple chain, restraint application, restraint effects
-- [Capture and Restraint](../../mgaPriv/mechanics/capture-restraint.md) — offensive/defensive capture, clothing destruction as tool denial
+- [Capture and Restraint](../../mgaPriv/mechanics/capture-restraint.md) — offensive/defensive capture, tool denial
 - [CB-clothing](CB-clothing.md) — clothing damage/destruction system (affects tool accessibility)
 - [CB-combat](CB-combat.md) — combat system (grapple chain context)
 - [Hacking](../../mgaPriv/mechanics/skills/hacking.md) — electronic lock/energy tether bypass (separate from Lock Picking)
@@ -78,18 +78,18 @@ Both systems use soft skill gates — any lock is attemptable at any skill level
 
 ---
 
-### UC4 — Escaping Degradable Restraints (Tape, Rope, Cloth)
+### UC4 — Escaping Degradable Restraints (Zip Straps; Spicy: Tape, Rope, Cloth)
 
 **Actor:** The player
 **Goal:** Weaken and break restraints made of degradable material through sustained physical effort
-**Trigger:** Meghan is restrained with tape, rope, or cloth bindings — no lock to pick
+**Trigger:** Meghan is restrained with zip straps (Spicy: tape, rope, or cloth bindings) — no lock to pick
 
 **Step by step:**
 
 1. **Escape Artist assessment tells the player what they're bound with** and (at higher skill) the optimal approach.
 2. **The player enters a tension management interaction.** Apply sustained force to degrade the material.
 3. **Too much force too fast risks tightening the restraint** — a brief lockout before the player can resume. Steady, measured effort is more efficient than thrashing.
-4. **Material determines duration.** Tape/cloth degrades quickly — a few seconds of controlled effort. Rope takes longer — the player may also need to work knots loose (Escape Artist skill reveals which point to target).
+4. **Material determines duration.** Zip straps snap with high STR or wear through on a rough edge. In Spicy, tape/cloth degrades quickly — a few seconds of controlled effort. Rope takes longer — the player may also need to work knots loose (Escape Artist skill reveals which point to target).
 5. **Once the material weakens enough, the restraint breaks** and the character is free. No tools required — this is pure physical effort guided by technique.
 
 **What the player understands:** Not all restraints need lock picks. Material matters. The tension management is about patience and control, not button mashing.
@@ -106,15 +106,15 @@ Both systems use soft skill gates — any lock is attemptable at any skill level
 
 1. **Assessment identifies the restraint type and lock.**
 2. **Recover tools.** The player must first access lock picks. Where they're stored matters:
-   - **Jacket pocket** — accessible if the jacket is intact; lost if the jacket was destroyed in combat
+   - **Jacket pocket** — accessible if the pocket still holds; lost if the pocket failed, the jacket was taken or (Spicy) it was destroyed
    - **Boot compartment** — harder for enemies to deny; harder to reach while bound
    - **Hidden wristband** — accessible even with hands behind back; enemy must specifically search to confiscate
-3. **If tools are inaccessible** (clothing destroyed, confiscated, wrong storage location for this bind configuration) — the character cannot pick the lock without outside help or finding another approach.
+3. **If tools are inaccessible** (confiscated, pocket failed, clothing destroyed in Spicy, wrong storage location for this bind configuration) — the character cannot pick the lock without outside help or finding another approach.
 4. **Position tools.** Brief transition — manoeuvre picks to the lock. Hands bound in front = trivial. Hands bound behind = slower, scaled by Escape Artist skill.
 5. **Pick lock.** The concentric ring minigame begins, with lock complexity matching the restraint type (3–4 rings for handcuffs, more for advanced restraints).
 6. **Throughout all stages, the fight or situation continues** around the character — time spent escaping is time not spent fighting.
 
-**What the player understands:** Preparation matters. Where you store your lock picks is a decision you make before you get captured. An enemy who destroys your clothes before binding you is tactically denying your escape tools. The clothing damage system and the restraint system are mechanically connected.
+**What the player understands:** Preparation matters. Where you store your lock picks is a decision you make before you get captured. In Core, captors search you and take what they find. In Spicy, an enemy who destroys your clothes before binding you is denying your escape tools on purpose. The clothing damage system and the restraint system are mechanically connected.
 
 ---
 

@@ -98,8 +98,16 @@ Made in Marvelous Designer and fitted to Nessa's scale (0.941) and bust setting.
 - [ ] **No skin poking through** while she walks, runs, crouches or climbs. Skin under a garment is hidden.
 - [ ] **Shoulder corrective bones**, done before the jacket is fitted.
 - [ ] **Two-sided clothing material**, with a hook for showing the layer beneath. The hook does nothing yet.
+      Core garments use it Opaque. The master also carries the `DamageCutsAlpha` switch, off
+      ([CB — Clothing](../creative-briefs/CB-clothing.md) UC6).
+- [ ] **Damage look on the fitted top** (Peter, 2026-12-27). Lines drawn at the seams and hem get a falloff when the
+      textures are packed, and the material breaks it up with noise. A test slider runs `DamageState` from 0 to 1. The
+      Core material spreads dirt from the lines, and a Spicy material on the same top cuts holes, with no floating
+      outlines. Looks only: nothing in the game damages clothes yet.
 - [ ] **Core can't show nudity.** Core underwear is part of the body and can't be removed. The leak audit
       confirms the Core build contains no nude option. Removing underwear needs the existing Spicy body.
+- [ ] **Core undresses to underwear only in private.** The test level has one spot marked private. Elsewhere the
+      menu won't take off the last outer layer, and it never does while she's restrained (Peter, 2026-12-27).
 
 ### Breast jiggle and strap dents: Definition of Done
 
@@ -202,7 +210,7 @@ Checked 2026-12-19 from the projects' own pages. This is our reading, not legal 
   stairs and slopes.
 - **Restraints:** applying, escaping or struggling, grappling, feet tied together, a Spicy restraint item (it
   would work the same way as the SuperSpicy one).
-- **Clothes:** high heels, hats, animated dressing, damage, pockets, extra Spicy garments, clothes that press
+- **Clothes:** high heels, hats, animated dressing, taking damage in play (durability, hits, repair; the look on the fitted top is in), pockets, extra Spicy garments, clothes that press
   or lift the breasts into a different shape, strap dents beyond the Core underwear, and
   Chaos Flesh running in the game. Knee
   corrective bones wait unless a crouch looks bad in the skirt.
@@ -254,9 +262,10 @@ M4 is bigger than M3. Cut in this order:
 
 1. The strap dents. Nothing else waits for them. Keep the extra edge loops, because adding them later means
    redoing finished garments.
-2. Sideways movement on a ledge.
-3. The second hairstyle. The base is then less well proven.
-4. Wrists cuffed in front. Behind the back is the harder case, so keep that one.
+2. The damage look. Keep SARE.R set aside for the lines, so finished garments don't need repacking.
+3. Sideways movement on a ledge.
+4. The second hairstyle. The base is then less well proven.
+5. Wrists cuffed in front. Behind the back is the harder case, so keep that one.
 
 ### Risks
 

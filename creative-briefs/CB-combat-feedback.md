@@ -13,7 +13,7 @@ The no-death design rule shapes feedback fundamentally. There are no death anima
 **Related documents:**
 
 - [CB-combat](CB-combat.md) — damage pipeline, attack data model, defence mechanics
-- [CB-clothing](CB-clothing.md) — clothing damage cascade, dissolve shader, destruction stages
+- [CB-clothing](CB-clothing.md) — clothing damage cascade, damage mask (dirt in Core, dissolve in Spicy), destruction stages
 - [Combat Mechanics](../../mgaPriv/mechanics/combat.md) — blocking, bleedthrough, knockback
 - [Animation Architecture Notes](../../mgaPriv/mechanics/animation-architecture-notes.md) — hit reaction research questions
 - [Audio Direction](../gdd/audio-direction.md) — elemental sound signatures, UI audio philosophy
@@ -92,7 +92,7 @@ The no-death design rule shapes feedback fundamentally. There are no death anima
 1. **Directional indicator.** A brief arc or wedge at the screen edge in the direction of the incoming hit. The colour of the indicator reflects the damage type — warm tones for fire, cool tones for ice, white for physical, purple for dark/curse. Fades quickly; does not clutter the screen during sustained combat
 2. **Screen edge vignette.** At low CP, the screen edges darken or tint progressively. This is a persistent ambient indicator — the player always knows roughly how much CP remains without looking at the bar. The vignette intensifies as CP drops, reaching maximum intensity near the knockout threshold
 3. **CP bar response.** The CP bar drops smoothly on hit. A trailing ghost bar shows the pre-hit value for a moment, making the damage amount readable at a glance. Large hits produce a visible chunk removal; small hits produce a smooth drain
-4. **Clothing feedback.** If clothing absorbed damage, the dissolve shader advances visibly on the affected garment. At threshold moments (pocket failure, garment drop, destruction), the clothing system produces its own feedback events (see UC7)
+4. **Clothing feedback.** If clothing absorbed damage, the damage mask advances visibly on the affected garment: dirt and scorch marks in Core, the dissolve in Spicy. At threshold moments (pocket failure, worn out; in Spicy, garment drop and destruction), the clothing system produces its own feedback events (see UC7)
 5. **Hit reaction.** Meghan's body responds per UC2 — the player feels the reaction through camera and control response
 6. **Audio.** An impact sound from the hit itself, plus a brief vocal response from Meghan scaled to severity — a grunt for a flinch, a sharper exhale for a stagger, a cry for a knockback or knockdown. Vocal responses vary to avoid repetition
 
@@ -202,19 +202,20 @@ Each element has a distinct combination of visual, audio, and impact character. 
 
 **Progressive clothing feedback:**
 
-Clothing damage is communicated through the dissolve shader, which advances as durability decreases. But threshold moments — when something changes functionally — need distinct feedback events:
+Clothing damage shows as spreading dirt and scorch marks in Core, and as the dissolve in Spicy. Both use the same mask, which advances as durability decreases. But threshold moments — when something changes functionally — need distinct feedback events:
 
 | Event | Visual | Audio | Significance |
 |-------|--------|-------|-------------|
-| **Minor damage** | Dissolve shader advances slightly; barely noticeable in motion | Fabric tear/stress sound, brief | Cosmetic; no gameplay effect yet |
-| **Moderate damage** | Visible wear; dissolve pattern clearly progressing | Louder material stress | Player should consider repair after combat |
+| **Minor damage** | Damage mask advances slightly; barely noticeable in motion | Fabric stress sound, brief | Cosmetic; no gameplay effect yet |
+| **Moderate damage** | Visible wear; dirt (Core) or dissolve (Spicy) clearly spreading | Louder material stress | Player should consider repair after combat |
 | **Pocket failure** | Items visibly fall from the garment; brief slow-motion on the drop | Distinct "scatter" sound — items hitting ground | Functional loss; player may lose access to stowed items mid-fight |
-| **Garment drop (wearability threshold)** | Garment physically falls off; brief camera attention to the falling piece | Fabric dropping sound; distinct from item scatter | Zone is now unprotected; significant tactical change |
-| **Garment destruction (0%)** | Garment disintegrates; dissolve shader completes to nothing; items scatter | Destruction sound (material-specific: fabric rip, leather crack, metal snap) | Permanent loss; replacement required |
+| **Worn out (0%, Core)** | Fully scuffed and dull; stays on | Dull thud on later hits | Zone is unprotected until repaired |
+| **Garment drop (wearability threshold, Spicy)** | Garment physically falls off; brief camera attention to the falling piece | Fabric dropping sound; distinct from item scatter | Zone is now unprotected; significant tactical change |
+| **Garment destruction (0%, Spicy)** | Garment disintegrates; the dissolve completes to nothing; items scatter | Destruction sound (material-specific: fabric rip, leather crack, metal snap) | Permanent loss; replacement required |
 
-**Layered clothing awareness:** When an outer garment is destroyed, the inner layer becomes visible and is now the outermost protection for that zone. The visual change communicates the exposure — the player sees what's now taking hits.
+**Layered clothing awareness (Spicy):** When an outer garment is destroyed, the inner layer becomes visible and is now the outermost protection for that zone. The visual change communicates the exposure — the player sees what's now taking hits.
 
-**Uniform-specific feedback:** The magical girl uniform has its own feedback language. Uniform damage does not use the dissolve shader — it manifests as a glowing crack pattern (magical energy disruption) that spreads as uniform HP decreases. At the 75% curse threshold, the crack pattern pulses with the curse colour. At destruction, the uniform shatters into light fragments and reforms as the lower-tier fallback (childhood uniform or civilian clothes from pocket dimension, depending on context).
+**Uniform-specific feedback:** The magical girl uniform has its own feedback language. Uniform damage does not use the clothing mask — it manifests as a glowing crack pattern (magical energy disruption) that spreads as uniform HP decreases. At the 75% curse threshold, the crack pattern pulses with the curse colour. In Core, a spent uniform goes dull but stays whole. In Spicy, at destruction, the uniform shatters into light fragments and reforms as the lower-tier fallback (childhood uniform or civilian clothes from pocket dimension, depending on context).
 
 ---
 
@@ -267,7 +268,7 @@ When a teammate is knocked out:
 - Status effect icon design — per-status unique icons or category-based?
 - Whether status effects on enemies are readable only through body language or also through a targetable status display (CAMERA widget?)
 - Elemental interaction feedback specifics — how many element combinations produce unique feedback?
-- Clothing dissolve shader performance impact — can the shader update mid-combat without frame drops?
+- Clothing damage mask performance impact — can the shader update mid-combat without frame drops?
 - Uniform crack pattern art direction — how does the magical energy disruption look in the cel-shaded style?
 - KO breathing idle animation — how exaggerated for anime style while still reading as "alive"?
 - Whether knockdown has a getup invincibility window and how that window is communicated visually

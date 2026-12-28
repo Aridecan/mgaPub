@@ -10,9 +10,9 @@ MGA is an adult game dealing with adult subject matter. It is designed to be mod
 
 | Tier | Contents |
 |------|----------|
-| **Base Game** (aka **Core**) | Full story, full systems, Steam-ready. No content that would prevent distribution on mainstream platforms. **Outfit standard: all outfits meet the Twitch VTuber minimum-cover standard — Base is safe to stream/record by design.** (This is exactly what **Streamer Mode** enforces.) Clothing damage and destruction run in Core, but **underwear cannot be damaged and is itself streamer-safe** — see the damage floor below. |
-| **Spicy DLC** | Relaxes the coverage standard: **spicier outfit designs and full clothing removal**, lifts the underwear damage floor, and adds nudity. |
-| **Super Spicy DLC** | Adds explicit content beyond nudity, including suggestive and sexual scenes. Full intended experience. |
+| **Base Game** (aka **Core**) | Full story, full systems, Steam-ready. **All outfits meet the Twitch VTuber minimum-cover standard, so Core is safe to stream and record by design** (this is exactly what **Streamer Mode** enforces). Clothes wear out and need repair, but are never torn open or removed by damage. Restraints are limited to what police and bounty hunters use. |
+| **Spicy DLC** | **Spicier outfit designs, full clothing removal** and nudity. Adds **clothing destruction**, the Rending and Wardrobe Warding skills, rope and tape restraints, and Hojōjutsu. |
+| **Super Spicy DLC** | Explicit content beyond nudity, including suggestive and sexual scenes. Adds leather, gag, collar and posed restraints, cursed outfits, intimate combat and the playable auction. Full intended experience. |
 
 **Outfit-coverage line (2026-07-15, art direction):** now fixed — **Base/Core = Twitch VTuber
 minimum-cover standard; Spicy = spicier outfits + full clothing removal.** This is *why*
@@ -22,14 +22,19 @@ to the **Sensitive Content** settings tab to disable bannable (Spicy/Super Spicy
 [TB — Boot Loader](../technical-briefs/TB-boot-loader.md). The explicit **Spicy ↔ Super Spicy**
 boundary is still being refined; details in the clothing feature briefs.
 
-**Core damage floor (2026-10-30):** clothing damage is a Core mechanic, so it runs in **every** tier —
-the rule that **a tier never changes how Core plays**. Spicy and SuperSpicy may *add* mechanics of
-their own on top (refined 2026-11-29), but every Core mechanic works the same with or without them;
-beyond that, a tier changes only what the override chain resolves the body/outfit/animation set to. What keeps Core streamer-safe is the floor: **in Core, the underwear
-layer cannot be damaged, and every Core underwear garment must itself meet the Twitch VTuber
-minimum-cover standard.** Outer, mid and base layers can be damaged, dropped and destroyed in Core
-exactly as in Spicy; when they are gone, what remains is still stream-safe. Spicy lifts the floor
-(underwear becomes damageable and removable). See [CB-clothing](../creative-briefs/CB-clothing.md) → UC7.
+**Clothing damage by tier (2026-12-27, replaces the 2026-10-30 damage floor):** wear is a Core mechanic and works the
+same in every tier: garments absorb damage, lose durability and need repair. At zero durability a Core garment stops
+protecting but **stays on**, showing dirt, soot and scorch marks, never holes. Spicy adds destruction on top: garments
+tear, drop and can be lost. This follows the rule that **a tier may add mechanics but never changes how Core plays**.
+See [CB-clothing](../creative-briefs/CB-clothing.md) → UC7.
+
+**Undressing in Core:** down to underwear only in a private place, and never while restrained or captured. Elsewhere the
+wardrobe swaps one outfit for another.
+
+**Same story state:** when a scene differs by tier, every version ends in the same state. Later content never asks which
+version played, and saves work with or without a tier.
+
+**No trace in Core:** Core contains no tier assets, text, icons, skill names or menu rows.
 
 ---
 
@@ -99,7 +104,7 @@ Official content packages (Base, Spicy, Super Spicy, localization, region overri
 - **Ask, don't name.** Any code that picks an asset a tier might replace runs it through Resolve. Today that's `BPC_CharacterAssembly`, in two places:
   - the body mesh from the character definition, before **Set Skeletal Mesh Asset**;
   - each slot's material, before **Create Dynamic Material Instance**. The material has to be resolved too, because the Spicy body material is what points at the Spicy textures.
-- **Tag every entry when you author it.** Each override entry is `{Asset, ContentTags}`: a gameplay-tag container limited to `Content.*` (`Content.Nudity`, `Content.Explicit`; the vocabulary lives in base config `Config/Tags/AridGContentTags.ini`). An untagged entry is a content error. *Decided 2026-11-30:* nothing reads the tags yet. They're recorded now so that the future Sensitive Content filter (Streamer Mode etc.) never needs anything retro-tagged. When that filter is built, a disabled entry falls through to the next lower-rank table, not straight to base.
+- **Tag every entry when you author it.** Each override entry is `{Asset, ContentTags}`: a gameplay-tag container limited to `Content.*` (`Content.Nudity`, `Content.Explicit`; the vocabulary lives in base config `Config/Tags/AridGContentTags.ini`). An untagged entry is a content error. *(2026-12-27: the tag names move out of base config, because Core carries no trace of the tiers.)* *Decided 2026-11-30:* nothing reads the tags yet. They're recorded now so that the future Sensitive Content filter (Streamer Mode etc.) never needs anything retro-tagged. When that filter is built, a disabled entry falls through to the next lower-rank table, not straight to base.
 - **Tier-only colour zones** (the Spicy body's zone 6) are ordinary entries in the character's colour maps, such as `Color 1/2 Index 6` in `DA_Nessa.BodyColors`. They are palette numbers, not assets, and do nothing on the base body, which has no pixels in that zone.
 
 **Trap:** actions run only when a tier **activates**. After you edit a tier's GameFeatureData or its table, restart the editor, or deactivate and reactivate the tier, before testing.

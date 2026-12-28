@@ -68,9 +68,9 @@ Meghan's expenses are ongoing and non-negotiable:
 | Smartphone repayments (to Terry) | Monthly, with interest |
 | Debt repayments (to Terry, via bounty hunting) | As earned |
 
-**Clothing** is a recurring cost driven by the clothing destruction system. Combat damages and destroys garments; in Spicy content, destruction is more frequent and has economic consequences. Meghan cannot ignore her wardrobe — a destroyed outfit is a replacement cost.
+**Clothing** is a recurring cost. Combat and daily life wear garments out: repair and cleaning cost money, and clothes washed too often must be replaced. Spicy adds destruction, so a lost outfit is an immediate replacement cost.
 
-**The debt to Terry** separates bounty hunting income from ordinary living expenses. Side jobs (bar, courier, mechanic) cover rent and food. The debt requires bounty hunting income on top of that. This creates a natural financial tier: ordinary jobs sustain her; bounty hunting advances her.
+**The debt to Terry** separates bounty hunting income from ordinary living expenses. Side jobs (bar, courier, mechanic) cover rent and food. The debt is repaid on top of that, with money, bounty work, errands and chores. This creates a natural financial tier: ordinary jobs sustain her; bounty hunting advances her.
 
 ---
 
@@ -192,10 +192,10 @@ When Meghan fails a bounty hunting or hacking subjob, she does not receive a gam
 | Game stage | Escape route |
 |------------|-------------|
 | Pre-Ava (early game) | Lockpicking, stealth, mundane skills only |
-| Post-Ava restoration | Magical abilities available; rescue by the team possible |
-| Late game | Higher security escalation; Terry may purchase Meghan from auction (generating debt) |
+| Post-Ava restoration | Magical abilities available; rescue by the team possible; her contract may be bought (generating debt) |
+| Late game | Higher security escalation |
 
-The pipeline is failure content, not a dead end. Each stage has its own escape mechanics. Terry purchasing Meghan at auction is commercially valid — the debt is real, the rescue is deniable, and Meghan may not know it was arranged.
+The pipeline is failure content, not a dead end. Each stage has its own escape mechanics. The player can also always wait it out ([CB — Failure Pipeline](../creative-briefs/CB-failure-pipeline.md) UC3b). Terry buying Meghan's contract is commercially valid — the debt is real, the rescue is deniable, and Meghan may not know it was arranged.
 
 ---
 
@@ -223,7 +223,7 @@ The help is specifically from Tierney — the internship is the price of Tierney
 
 ---
 
-Chapters are **task-complete, not timer-complete** — they continue until story objectives are finished. Some quests within chapters are time-limited (Celeste's auction window in Chapter 1 is the first example). The chapter itself does not expire, but specific opportunities within it do.
+Chapters are **task-complete, not timer-complete** — they continue until story objectives are finished. Some quests within chapters are time-limited (Celeste's rescue deadline in Chapter 1 is the first example). The chapter itself does not expire, but specific opportunities within it do.
 
 Skill progression across the macro loop shapes what Meghan is capable of by the end. A player who spent Chapters 1 and 2 focused on social jobs arrives at Chapter 6's guerrilla arc with strong Negotiation and Situational Awareness. A combat-focused player arrives with a different toolkit. The unified system means no choice is wasted — everything built as Meghan transfers directly to Ava.
 

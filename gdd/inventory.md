@@ -79,7 +79,7 @@ Once a reservation is set:
 - **Quick-store** for that item always targets the reserved container first. If the reserved container can accept the item (dimensions, volume, weight all pass), it goes there. If not — because the container is destroyed, full, or Meghan is not wearing that piece of clothing — the action falls back to auto-storage or requires manual placement.
 - **Quick-retrieve** for that item pulls from the reserved container first, then searches all other containers if not found there.
 
-Reservations are advisory, not enforced. The system uses them as a first preference, not a guarantee. If the reserved container no longer exists — the jeans were destroyed, the backpack was dropped — the reservation is orphaned and the fallback applies.
+Reservations are advisory, not enforced. The system uses them as a first preference, not a guarantee. If the reserved container no longer exists — the jeans were destroyed (Spicy), the backpack was dropped — the reservation is orphaned and the fallback applies.
 
 **Setting a reservation:** In the per-storage view, the player assigns a reservation by right-clicking (or equivalent) an item and selecting a target container, or by dragging an item to a container slot and marking it as reserved. Reserved slots display a visual indicator (a pin or lock icon on the slot) so the player knows which locations are committed.
 
@@ -105,11 +105,11 @@ This creates a meaningful economic decision: carry more gear for more options, b
 
 ---
 
-## Clothing Destruction
+## Worn-Out and Destroyed Clothing
 
-When a piece of clothing is destroyed — HP reaching zero — all items stored in its containers are ejected and drop to the ground at Meghan's position. They become world-space objects that can be picked up.
+Each pocket fails when its garment's durability falls below that pocket's threshold, in every tier. Its contents drop to the ground at Meghan's position and become world-space objects that can be picked up. In Core the garment itself stays on, worn out, and the pocket works again after repair. With Spicy, a garment can also be destroyed, and everything left in it drops.
 
-The player is not warned before this happens. If the phone is in the pants pocket and the pants are destroyed, the phone drops. Awareness of what is stored where is the player's responsibility.
+Beyond the visible wear on the garment, there is no warning. If the phone is in a pants pocket and that pocket fails, the phone drops. Awareness of what is stored where is the player's responsibility.
 
 *Item damage from clothing damage (short of destruction) is not implemented in the current design. The option is left open for a future design pass if it proves valuable.*
 
@@ -155,7 +155,7 @@ Adding an item in this view triggers auto-storage — the system finds the first
 
 This view trades control for speed. Players who do not want to think about container assignment use this view. Players managing around destructible clothing — aware that certain items should be in certain containers — use the per-storage view.
 
-**Tooltip:** Hovering over any item in the combined view shows which container it is currently stored in. This is the minimum information needed for players who care about clothing destruction risk — if a jacket is taking heavy damage, they can check what is in it without switching to the per-storage view.
+**Tooltip:** Hovering over any item in the combined view shows which container it is currently stored in. This is the minimum information needed for players who care about losing what's in their pockets — if a jacket is taking heavy damage, they can check what is in it without switching to the per-storage view.
 
 ---
 

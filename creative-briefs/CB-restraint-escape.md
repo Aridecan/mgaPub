@@ -4,7 +4,7 @@
 
 ## Overview
 
-Escaping restraints is a physical puzzle. The player's body is the tool. The core loop is **position your bound limbs, then apply a sharp impulse** — and what that achieves depends on what you are bound with. Deformable restraints (tape, rope) weaken and break. Rigid restraints (leather, steel) do not break — the player must reach the fastener and undo it.
+Escaping restraints is a physical puzzle. The player's body is the tool. The core loop is **position your bound limbs, then apply a sharp impulse** — and what that achieves depends on what you are bound with. Deformable restraints (zip straps; in Spicy also rope and tape) weaken and break. Rigid restraints (steel; in Super Spicy also leather) do not break — the player must reach the fastener and undo it.
 
 This is not a reflex challenge. It is a problem-solving exercise about leverage, reach, and body mechanics, with the Escape Artist skill providing forgiveness on execution and efficiency on results.
 
@@ -16,14 +16,32 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 - [Hacking Creative Brief](CB-hacking.md) — the Cylinder (used for energy tethers)
 - [Combat Creative Brief — UC6](CB-combat.md) — grapple chain, binding application
 - [Failure Pipeline Creative Brief](CB-failure-pipeline.md) — capture scenarios, pipeline escape
-- [Clothing Creative Brief](CB-clothing.md) — clothing damage as tool-denial strategy
+- [Clothing Creative Brief](CB-clothing.md) — pocket failure and, in Spicy, clothing destruction as tool denial
 - [Capture and Restraint](../../mgaPriv/mechanics/capture-restraint.md) — restraint mechanics, cursed items
+
+---
+
+## Restraints by Tier
+
+*Decided 2026-12-27.* Core uses only what police and bounty hunters carry. The restraint rules, code and basic animations
+are in Core; each item ships in the tier listed here.
+
+| Tier | Items | Escape |
+|---|---|---|
+| **Core** | Handcuffs, zip straps, plain ankle cuffs, police-style energy tethers | Zip straps: UC1. Cuffs: UC3. Tethers: UC4 |
+| **Spicy** | Rope, tape, cloth | UC1 |
+| **Super Spicy** | Leather, gags, collars, posed or full-body binding | UC2 |
+
+**Rope skill:** Hojōjutsu is Spicy and covers practical ties. Super Spicy adds posed, full-body and decorative ties to the same skill. They're no stronger than the Spicy ones.
+
+**Presentation in Core:** escapes are short. The camera stays neutral, with attention on the lock or strap. A restrained
+or captured character is never undressed.
 
 ---
 
 ## Use Cases
 
-### UC1 — Escaping Deformable Restraints (Tape, Rope, Cloth)
+### UC1 — Escaping Deformable Restraints (Zip Straps; Spicy: Rope, Tape, Cloth)
 
 **Actor:** The player
 **Goal:** Break free from restraints that can be weakened through physical force
@@ -32,16 +50,17 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 **Step by step:**
 
 1. **Assess** — automatic. Escape Artist skill determines how much information the player receives about the restraint:
-   - Skill 1–10: material type only ("this is rope")
+   - Skill 1–10: material type only ("these are zip straps")
    - Skill 11–25: material + weak points vaguely indicated
    - Skill 26–50: difficulty estimate + optimal approach highlighted
    - Skill 51–75: full detail including weak points and estimated effort
    - Skill 76–100: complete assessment with time estimate
 
 2. **Position** — the player selects a position for their bound limbs. The goal is to create maximum leverage against the weakest point of the material:
-   - Where the tape overlaps least
-   - Where the rope wraps are loosest
-   - Where the cloth fibres are thinnest
+   - Where the zip strap's locking head sits
+   - (Spicy) Where the tape overlaps least
+   - (Spicy) Where the rope wraps are loosest
+   - (Spicy) Where the cloth fibres are thinnest
    - **Escape Artist effect:** low skill = narrow positioning window (must find the correct position precisely); high skill = wider window (approximate positioning still works — the character's technique compensates)
 
 3. **Impulse** — the player triggers a sharp burst of force in the positioned direction. A single input, not sustained pressure:
@@ -62,16 +81,16 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 6. **Repeat** until the restraint's integrity reaches zero and it breaks, or SP runs out and the player must rest before continuing
 
 7. **Material pacing:**
-   - Tape / cloth: low integrity — a few successful impulses
-   - Rope: moderate — more cycles, knot identification matters
-   - Cable ties: high — impulse is inefficient; better escaped via high-STR snap or cutting tool
-   - Leather: very high — impractical to weaken through force alone; seek the buckle instead (UC2)
+   - Zip straps: high — three ways out: snap them with high STR, wear them through on a rough edge (UC5), or cut them with a tool
+   - Tape / cloth (Spicy): low integrity — a few successful impulses
+   - Rope (Spicy): moderate — more cycles, knot identification matters
+   - Leather (Super Spicy): very high — impractical to weaken through force alone; seek the buckle instead (UC2)
 
-**What the player experiences:** Escaping tape is quick — a couple of well-positioned pulls and it gives. Rope takes longer and rewards reading the knot work (which wrap is loosest?). Leather barely budges — the player quickly learns to look for the buckle rather than trying to brute-force it. SP management matters: thrashing wildly with wrong positions burns SP for nothing. Deliberate, correct positioning is faster and cheaper.
+**What the player experiences:** Zip straps are a choice: a strong character snaps them, and anyone else looks for a rough edge or a blade. In Spicy, tape is quick — a couple of well-positioned pulls and it gives — and rope takes longer and rewards reading the knot work (which wrap is loosest?). In Super Spicy, leather barely budges, so the player learns to look for the buckle. SP management matters: thrashing wildly with wrong positions burns SP for nothing. Deliberate, correct positioning is faster and cheaper.
 
 ---
 
-### UC2 — Escaping Rigid Restraints (Buckles, Latches)
+### UC2 — Escaping Rigid Restraints (Buckles, Latches) (Super Spicy)
 
 **Actor:** The player
 **Goal:** Reach and undo a fastener on a rigid restraint that cannot be weakened through force
@@ -113,7 +132,7 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 1. **Assess** — same assessment as UC1/UC2. Reveals lock type and complexity
 
 2. **Recover tools** — lock picks must be physically accessible. Where the player stored them before capture determines availability:
-   - Jacket pocket: accessible if garment intact; lost if garment was destroyed
+   - Jacket pocket: accessible if the pocket still holds; lost if the pocket failed, the jacket was taken or (Spicy) it was destroyed
    - Boot compartment: hardest for enemies to find; hardest to reach while bound
    - Hidden wristband: accessible even with hands behind back; enemy must specifically search to confiscate
    - Tools confiscated: no picks available — must find another approach or wait for outside help
@@ -183,8 +202,8 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 1. The player identifies an environmental feature that could assist escape:
    - **Sharp edge** (broken furniture, rough wall, exposed bolt): can rub deformable restraints against it. Acts as a force multiplier — faster integrity degradation per impulse
    - **Narrow gap** (pipe, railing, door frame): can wedge restraint into the gap and lever against it — alternative leverage point for the impulse
-   - **Heat source** (radiator, exposed pipe, electrical element): some deformable materials weaken faster when warm (tape adhesive softens, rope fibres become brittle)
-   - **Hook or protrusion:** can catch a strap or buckle, providing leverage to undo a fastener that fingers alone cannot reach
+   - **Heat source** (radiator, exposed pipe, electrical element): some deformable materials weaken faster when warm (zip straps soften; in Spicy, so does tape adhesive)
+   - **Hook or protrusion:** (Super Spicy) can catch a strap or buckle, providing leverage to undo a fastener that fingers alone cannot reach
 
 2. **Reaching the feature** is a positioning challenge — the player must move their restrained body to the feature's location. Movement while restrained is limited (shuffling, rolling, dragging)
 
@@ -195,7 +214,7 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 
 4. **Discovery:** Perception and Search skills help identify usable environmental features. A high-Perception character notices the exposed bolt behind them; a low-Perception character might not
 
-**What the player experiences:** The environment is not decoration — it is a toolbox. A sharp edge behind the chair makes rope escape faster. A pipe under the table provides leverage for a buckle that fingers cannot reach. The player learns to scan the environment when restrained, looking for anything that helps. This rewards spatial awareness and connects to the broader signal parity principle — the player reads the same environment the AI reads.
+**What the player experiences:** The environment is not decoration — it is a toolbox. A sharp edge behind the chair wears through a zip strap. In Super Spicy, a pipe under the table provides leverage for a buckle that fingers cannot reach. The player learns to scan the environment when restrained, looking for anything that helps. This rewards spatial awareness and connects to the broader signal parity principle — the player reads the same environment the AI reads.
 
 ---
 
@@ -208,6 +227,6 @@ This is not a reflex challenge. It is a problem-solving exercise about leverage,
 - Whether partially weakened restraints retain degradation if the character is re-restrained with the same material
 - Whether enemies observe escape attempts and intervene (re-tighten, add restraints, punish)
 - Sound design — do impulses make noise? Can NPCs hear escape attempts? (Stealth interaction)
-- Whether cursed restraints (magical girl content) have unique escape mechanics beyond CP damage
+- Whether cursed restraints (Super Spicy magical girl content) have unique escape mechanics beyond CP damage
 - Tool confiscation mechanics — under what circumstances do enemies search for and remove hidden tools?
 - Whether the positioning puzzle changes based on what Meghan is wearing (more clothing = more padding = different leverage points?)

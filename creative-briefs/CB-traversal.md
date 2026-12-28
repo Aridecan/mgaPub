@@ -217,7 +217,7 @@ Movement is analog. The player controls speed continuously through stick deflect
 
 2. **Escape Artist interacts with restraints.** A restrained player can attempt to escape using the Escape Artist skill. Until escape succeeds, traversal is limited. The traversal system does not need to know about the escape attempt — it reads the current restraint state and applies the appropriate lockouts.
 
-3. **Specifics deferred to restraint feature brief.** Individual restraint items (rope, cuffs, cable ties, cursed outfit pieces) and their precise traversal effects are defined in the restraint feature brief, not here. The traversal system receives a restraint state and applies the principle above.
+3. **Specifics deferred to restraint feature brief.** Individual restraint items (cuffs and zip straps in Core; rope in Spicy; cursed outfit pieces in Super Spicy) and their precise traversal effects are defined in the restraint feature brief, not here. The traversal system receives a restraint state and applies the principle above.
 
 ---
 

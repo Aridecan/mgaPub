@@ -265,7 +265,7 @@ The highest-risk, highest-reward job. Bounty hunting is the primary vehicle for 
 7. **Subdue via grapple chain** (per [CB-combat UC6](CB-combat.md)):
    - **Grab** — initiate grapple (ACC + Martial Arts vs target AGI + Evasion)
    - **Pin** — advance from grappled to pinned (STR + Martial Arts vs target STR + Escape Artist)
-   - **Bind** — apply restraint item (AGI + Binding vs target STR + Escape Artist). Requires restraint item in hand (rope, cuffs, cable ties — purchased from [CB-inventory](CB-inventory.md) stock)
+   - **Bind** — apply restraint item (AGI + Binding vs target STR + Escape Artist). Requires restraint item in hand (cuffs or zip straps in Core; see [Restraints by Tier](CB-restraint-escape.md#restraints-by-tier) — purchased from [CB-inventory](CB-inventory.md) stock)
    - Multiple restraints may be needed for strong targets
    - The target resists throughout — SP attrition war. A low-SP Meghan cannot maintain a grapple
 8. **Deliver the bound target** to the specified location. The target is a physical object Meghan must transport. Options depend on vehicle availability and target cooperation:
@@ -395,7 +395,7 @@ The hacker, mechanic, and bounty hunter jobs each involve clients whose interest
 - **Waitress tip calculation** — what formula? Skill-based (Small Talk, Conflict Resolution)? Customer satisfaction score? Random element? All three?
 - **Whether studying at MCI counts as a "job"** in this framework or is documented separately (currently in [Core Loop — School Calendar](../gdd/core-loop.md#the-school-calendar--primary-structural-pressure))
 - **Courier GPS widget** — does this consume widget points from the eye AR or CAMERA budget? Or is it a phone-only tool?
-- **Bounty Hunter restraint item economy** — where are restraints purchased? Do they have a per-use cost (cable ties consumed) or durability (rope reusable)?
+- **Bounty Hunter restraint item economy** — where are restraints purchased? Do they have a per-use cost (cable ties consumed) or durability (cuffs reusable)?
 - **Mechanic DRM bypass — legal consequences** — does performing unauthorised modifications create a paper trail? Can it lead to police flags like hacking failure?
 - **Bar shift scheduling flexibility** — can Meghan leave a shift early? Arrive late? What are the reputation consequences?
 - **Bounty target combat capability scaling** — how do targets scale with player capability? Fixed per contract, or dynamically adjusted?

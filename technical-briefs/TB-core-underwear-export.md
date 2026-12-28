@@ -8,7 +8,7 @@ This brief adds the **Core body underwear**: a garment that is part of the Core 
 
 **Why now:** Peter wants to start streaming the game's creation. The rule that makes that safe already exists in [content-and-dlc](../gdd/content-and-dlc.md): **Base/Core meets the Twitch VTuber minimum-cover standard**, and the [Delivery Girl tier boundary](../creative-briefs/CB-delivery-girl.md) says the Core body is *featureless with the Twitch-safe areas covered*. Today the Core body is featureless but not covered. This closes that gap.
 
-**How it relates to the Core damage floor:** content-and-dlc's floor says *in Core, the underwear layer cannot be damaged*. Underwear that is part of the body mesh cannot be damaged or removed by construction, so the floor holds without any runtime rule. The consequence is on the Spicy side: Spicy overrides the whole body, so the Spicy body has no underwear, and Spicy's "underwear becomes damageable and removable" needs a **separate underwear garment authored for Spicy**, built when the clothing system is. Not in scope here.
+**How it relates to clothing damage:** in Core, damage never removes a garment ([Content & DLC](../gdd/content-and-dlc.md), 2026-12-27), but the player can undress her down to underwear in private places, so the underwear must meet the coverage standard. Because it's part of the body mesh, it can't be damaged or removed by construction, with no runtime rule needed. The consequence is on the Spicy side: Spicy overrides the whole body, so the Spicy body has no underwear, and damageable, removable underwear needs a **separate underwear garment authored for Spicy**, built when the clothing system is. Not in scope here.
 
 ---
 

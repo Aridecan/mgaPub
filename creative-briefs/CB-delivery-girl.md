@@ -36,6 +36,17 @@ Two consequences worth holding onto:
 - **Build order is driven by what needs de-risking, not by what the mode needs next.** A subsystem
   enters Delivery Girl because a milestone wants it proven under real play. The mode is the harness
 
+### What each tier contains (2026-12-27)
+
+| Tier | Jobs |
+|---|---|
+| **Core** | Daytime deliveries (UC1). They cover living costs and clear the debt slowly |
+| **Spicy** | Adds its own quests, including night runs (UC2) with the key hunt and highlight widget (UC3) |
+| **Super Spicy** | Adds further quests of its own |
+
+The mode also tests the tier split: a tier adds quests here, not only replacement assets. Added quests, their text and
+anything only they use live in the tier's pack, and Core never refers to them.
+
 **Related documents:**
 
 - [CoreX-M2 — Delivery Girl: First Run](../milestones/M2-delivery-girl-first-run.md) — the milestone, the tier boundary, the compliance rule
@@ -97,7 +108,7 @@ These are **two different parties**, and keeping them separate is the point.
 | Role | Party | Function |
 |------|-------|----------|
 | **Creditor** | Mautorium | Lost the prototype. Wants it back or paid for. The pressure the mode runs on |
-| **Client** | SMU | One buyer among several for night work. Pays for the risky runs |
+| **Client** (Spicy) | SMU | One buyer among several for night work. Pays for the risky runs |
 
 Splitting them keeps the night runs Nessa's **choice** — she takes them because they pay, not because
 a corporation is holding a debt over her and directing how she settles it. It also puts two factions
@@ -119,14 +130,14 @@ The day channel is [CB-jobs](CB-jobs.md) UC2 unchanged — the courier loop that
 exploration engine."* Jobs come from the delivery app. There is no searching: the player opens the
 app, accepts a job, and runs it.
 
-Day work **covers survival and does not clear the debt.** This mirrors the campaign's own economic
-engine, where legal work covers roughly 75–90% of monthly costs and the shortfall is what pushes the
-player toward risk. Here the shortfall is a debt rather than rent, but the pressure is identical and
-the resolution is the same: the safe channel is not sufficient, so the player goes out at night.
+Day work **covers survival and clears the debt slowly.** Night work, where installed, clears it much
+faster. This echoes the campaign's own economic engine, where legal work covers roughly 75–90% of
+monthly costs and the shortfall pushes the player toward risk. Here the safe channel is enough on its
+own, so Core is complete by itself, and the night channel is a faster, riskier choice.
 
 ---
 
-### UC2 — Working the Night Channel (Dead Drops)
+### UC2 — Working the Night Channel (Dead Drops) (Spicy)
 
 **Actor:** The player
 **Goal:** Acquire and run high-value off-network delivery work
@@ -148,8 +159,8 @@ night-only. The player does not receive a mission; the player **finds** one.
 
 Night runs are made naked or in otherwise compromised attire, trading cover for money and exercising
 the stealth and exposure systems. That layer is documented in
-[CoreX-M2](../milestones/M2-delivery-girl-first-run.md), including the rule that the mechanics are
-identical at every content tier and only the body, attire and animation set are overridden.
+[CoreX-M2](../milestones/M2-delivery-girl-first-run.md). That milestone's rule that only body, attire
+and animation change by tier no longer holds for this mode; see *What each tier contains* above.
 
 Because keys are night-only and night is when the exposure systems are live, **the risky layer sits
 on the critical path to getting a night job at all.** It is not optional flavour running beside the
@@ -162,7 +173,7 @@ makes that area go further.
 
 ---
 
-### UC3 — The Highlight Widget
+### UC3 — The Highlight Widget (Spicy)
 
 **Actor:** The player
 **Goal:** Reduce the cost of searching by having keys and containers marked in the HUD
@@ -223,7 +234,7 @@ adding a second mesh, actor and spawn path to it buys atmosphere at the cost of 
   Client demand, a risk multiplier on the job, or something the drone's recording capability mediates
 - **Whether found keys persist** across sessions, which is a save-system question
 - **Whether the day channel has its own progression** (vehicle unlocks per [CB-jobs](CB-jobs.md), courier
-  reputation) or stays deliberately flat so the night channel carries progression alone
+  reputation). In Core it has to carry the mode, because the night channel isn't there
 - **Nessa's characterisation** beyond the premise — she currently has an occupation and a debt, and no
   personality, history or relationships. Whether she needs any is itself open
 - **Whether the drone has a personality or voice.** It is a bound personal companion that follows her

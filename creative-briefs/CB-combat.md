@@ -177,14 +177,14 @@ This use case describes what happens to the *defender* — the complete chain fr
 
 **What the player sees and feels:**
 
-- A hit that clothing fully absorbs: visual clothing damage (dissolve shader progresses), no CP bar movement, brief impact feedback (sound, camera nudge)
+- A hit that clothing fully absorbs: visual clothing damage (dirt spreads in Core, the dissolve progresses in Spicy), no CP bar movement, brief impact feedback (sound, camera nudge)
 - A hit that partially passes through: clothing damage + CP bar drops + stronger impact feedback (screen flash, stagger if applicable)
 - A hit to a bare zone: full damage to CP, maximum impact feedback
 - A crit: exaggerated feedback — larger screen effect, louder impact, damage number emphasised
 - Clothing pocket failure: items visibly drop from the garment mid-fight (staged warning)
 - Clothing drops: garment falls off at wearability threshold, items scatter if pockets fail
 
-**Damage type matters to the player:** The same raw damage feels different depending on type. A 100-point blunt hit against a leather jacket barely scratches the clothing (0% hardness bypass) but drains CP. A 100-point slashing hit against the same jacket shreds the clothing (high bypass) but the same CP passes through. The player learns to fear slash/pierce for clothing destruction and blunt for raw CP pressure.
+**Damage type matters to the player:** The same raw damage feels different depending on type. A 100-point blunt hit against a leather jacket barely scratches the clothing (0% hardness bypass) but drains CP. A 100-point slashing hit against the same jacket wears the clothing out fast (high bypass; in Spicy it shreds) but the same CP passes through. The player learns to fear slash/pierce for clothing damage and blunt for raw CP pressure.
 
 ---
 
@@ -330,7 +330,7 @@ Each stage escalates control and restricts the target's options. The chain can b
 
 **Binding (restraint application):**
 
-- Requires the Binding skill (AGI/STR) and a restraint item (rope, cuffs, cable ties) in hand
+- Requires the Binding skill (AGI/STR) and a restraint item (cuffs or zip straps in Core; see [Restraints by Tier](CB-restraint-escape.md#restraints-by-tier)) in hand
 - Application takes real time — the binding animation must complete. The pinned target can still struggle during this window
 - Binding contest: AGI + Binding vs target STR + Escape Artist
 - On success: the restraint item is applied. The target's action options are severely limited based on what is restrained (hands bound = no hand actions, legs bound = no movement)
@@ -340,7 +340,7 @@ Each stage escalates control and restricts the target's options. The chain can b
 
 1. An enemy grab connects — Meghan enters Grappled state
 2. The player's options narrow: escape attempts (Escape Artist), call for help (if allies present), or submit
-3. **Rending:** While grappling, enemies with the Rending skill can deliberately target clothing for destruction. This is a contested action (Rending vs Wardrobe Warding) that damages specific garments without dealing CP damage
+3. **Rending (Spicy):** While grappling, enemies with the Rending skill can deliberately target clothing for destruction. This is a contested action (Rending vs Wardrobe Warding) that damages specific garments without dealing CP damage
 4. **Cursed outfit interaction (Super Spicy):** Cursed items on a magical girl act as restraint anchor points. More curse levels = easier to restrain, harder to escape. See [Capture and Restraint](../../mgaPriv/mechanics/capture-restraint.md)
 5. Escape attempts cost SP. If SP reaches 0, active escape attempts are disabled — the character cannot generate enough force to break free
 

@@ -82,7 +82,7 @@ No duplication between tiers — each explains its own domain.
 2. **The corresponding tutorial entry unlocks.** OOC entries unlock for mechanic systems; phone entries unlock for phone features.
 3. **The player is not notified intrusively** — the entry is simply available the next time they browse the tutorial system.
 
-**Beat 6 unlock — Spicy-only content:** Clothing Damage & Shields unlocks after Beat 6 only if the player chose the Spicy route. If they took the base jumping puzzle, the entry unlocks the first time clothing damage occurs in Chapter 1 instead — the system does not require the Spicy DLC to be documented, only to be encountered.
+**Beat 6 unlock — Spicy-only content:** Clothing Damage & Shields unlocks after Beat 6 only if the player chose the Spicy route. If they took the base jumping puzzle, the entry unlocks the first time clothing wear occurs in Chapter 1 instead, and its text covers wear and repair only. Destruction is described in Spicy's own entry — the system does not require the Spicy DLC to be documented, only to be encountered.
 
 ---
 

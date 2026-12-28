@@ -32,12 +32,34 @@ The pipeline serves three design purposes. First, it keeps the player engaged af
 
 1. **Defeat occurs.** Meghan's CP hits zero or she is captured by enemies who have restrained her. The screen does not fade to a game over — it fades to a transition
 2. **Time passes.** The clock advances by a variable period — Meghan was unconscious or restrained during transport. The time lost depends on where she was captured and where she ends up (1–4 hours typical)
-3. **Meghan wakes in holding.** She is in a holding cell or processing area within the pipeline infrastructure — a converted subway station beneath one of the corporate headquarters. Her equipment has been confiscated. She retains only what was hidden (items in concealed pockets or body-hidden slots, if the Stealth/Search skill check succeeds against the captors' search)
-4. **Assessment screen.** The player sees Meghan's current state: CP (partially recovered during unconsciousness, but not fully), equipment status (what was taken, what remains), and the holding environment
+3. **If a gang caught her, they guess her worth on the spot** (UC1b). If they decide she isn't worth the trip, she wakes where she fell and never sees a cell
+4. **Otherwise, Meghan wakes in holding.** She is in a holding cell or processing area within the pipeline infrastructure — a converted subway station beneath one of the corporate headquarters. Her equipment has been confiscated. She retains only what was hidden (items in concealed pockets or body-hidden slots, if the Stealth/Search skill check succeeds against the captors' search)
+5. **Assessment screen.** The player sees Meghan's current state: CP (partially recovered during unconsciousness, but not fully), equipment status (what was taken, what remains), and the holding environment
 
 **What the player lost:** Time on the clock, equipment (temporarily), job reputation (the failed bounty is marked incomplete), and whatever the bounty target was doing while Meghan was unconscious. The target may have fled, escalated, or become harder to re-engage.
 
 **What the player still has:** All skills, any concealed items, and a way out.
+
+---
+
+### UC1b — Is She Worth Keeping?
+
+**Actor:** The gang that caught her
+**Goal:** Decide whether to keep Meghan or throw her back
+**Trigger:** A gang captures Meghan
+
+Gangs check twice (Peter, 2026-12-27): a guess in the field, then real data at their base.
+
+| | In the field | At the base |
+|---|---|---|
+| **What they go on** | A guess: an outdated copy of her STALKER file on a cheap scanner, how well she fought, and her notoriety with that gang | Facts: a fresh STALKER file, bought at a price, and whether anyone wants to buy |
+| **Not worth it** | They take her cash and some gear and leave her there. Little time lost | They take her cash and gear and dump her on the street. More time lost |
+| **Worth it** | They take her to the base | They keep her and list her for sale |
+
+- **How well she fought** means how long she lasted, how many she put down and how senior they were in that gang
+- **The field guess can be wrong.** A strong fighter with no work history impresses the crew, gets taken in, and is thrown back when her file comes up thin: "You dropped three of ours, and your file says you've worked two shifts at a bar?"
+- **From a set story point in Chapter 1, the base always keeps her,** because her record is good enough to sell. The field guess still applies
+- **When the story needs her caught on purpose, she gets hidden help** (Peter, 2026-12-27). A friend offers to make her look more dangerous and won't say how. During that fight, enemies outside the player's view go down, the gang credits Meghan, and its opinion of her climbs until the crew takes her in. The worse she's doing, the more help she gets, so a weak fighter can't get stuck here
 
 ---
 
@@ -85,21 +107,40 @@ The pipeline serves three design purposes. First, it keeps the player engaged af
 
 ---
 
-<details>
-<summary>⚠️ Story Spoiler — UC4: Terry's Intervention (Late Game)</summary>
+### UC3b — Wait It Out
 
-### UC4 — Terry's Intervention (Late Game)
+**Actor:** The player
+**Goal:** Get out of the pipeline without escaping
+**Trigger:** The player chooses to wait instead of escaping. Always available, so capture never ends the game
+
+| Stage of the game | What happens | Cost |
+|---|---|---|
+| Chapter 1, until her record is good enough | The gang looks her up, finds no buyer and dumps her on the street (UC1b) | Time, cash, gear |
+| Chapter 2 onward | Her contract is bought and she's released somewhere safe | Time and a debt |
+
+**Why the base throws her back:** her STALKER record is thin, so there's no market for her. It isn't about skills, so a well-trained character is still
+thrown back until she has a work history. Skill only affects the guess in the field.
+
+**The sale itself:** Core fades to "Your contract has been purchased". Super Spicy plays the auction. Both end in the
+same state.
+
+---
+
+<details>
+<summary>⚠️ Story Spoiler — UC4: Terry's Intervention (Chapter 2 Onward)</summary>
+
+### UC4 — Terry's Intervention (Chapter 2 Onward)
 
 **Actor:** Terry / Tierney (NPC)
-**Goal:** Remove Meghan from the pipeline via purchase at auction
-**Trigger:** Meghan reaches the auction stage of the pipeline in late game, and Tierney becomes aware
+**Goal:** Remove Meghan from the pipeline by buying her contract
+**Trigger:** From Chapter 2, the player waits it out (UC3b) or can't escape, and Tierney becomes aware
 
 **Step by step:**
 
-1. **Meghan reaches auction.** If Meghan does not escape during the holding phase, she is moved to an auction — a formal sale event within the pipeline infrastructure. The clock advances further (hours to a day)
+1. **Meghan's contract goes up for sale.** In Core this happens off screen, with a fade to "Your contract has been purchased". The playable auction, a formal sale event within the pipeline infrastructure, is Super Spicy. The clock advances further (hours to a day)
 2. **Terry purchases Meghan.** Tierney, operating through Terry or one of her corporate personas, places a winning bid. This is not a rescue in any visible sense — it is a commercial transaction
 3. **Meghan is released.** She wakes up in a safe location (Terry's apartment, MCI residential campus, or a neutral handoff point). Her equipment is returned
-4. **Debt generated.** The purchase price becomes a formal debt to Terry, added to Meghan's existing debt structure. This debt is real — it must be repaid through bounty hunting income, same as the original debt
+4. **Debt generated.** The purchase price becomes a formal debt to Terry, added to Meghan's existing debt structure. This debt is real — it's repaid with money, bounty work, errands and chores, same as the original debt
 
 **What the player feels:** Relief at escape, but unease at the mechanism. Terry did not storm in with a rescue team. She *bought* Meghan. The debt is a reminder that Meghan's safety has a price, and Terry is willing to pay it — but expects repayment. Whether this is protective or controlling depends on where the player is in understanding Tierney's nature.
 
@@ -123,7 +164,7 @@ The pipeline serves three design purposes. First, it keeps the player engaged af
 | **Equipment loss** | Confiscated items must be recovered or replaced. Recovery mission: return to the pipeline area and retrieve from confiscation storage (stealth/combat). Replacement: purchase new equipment at market cost |
 | **CP/SP depletion** | Meghan exits the pipeline in poor condition. Meditation or sleep needed before engaging in demanding activity |
 | **Job reputation** | The failed bounty job is marked incomplete. Reputation with the contracting client decreases. Repeated failures degrade client trust and reduce available contract quality |
-| **Debt (if purchased)** | Terry's auction purchase generates debt. Debt compounds with existing obligations |
+| **Debt (if purchased)** | Terry's purchase of her contract generates debt. Debt compounds with existing obligations |
 | **Story state** | NPCs react to Meghan's capture. Teammates express concern or frustration. The bounty target's status has changed during the time Meghan was held. Some story opportunities may have expired |
 | **Intelligence exposure** | Pipeline operators now have data on Meghan — her skills, her equipment, her value. Subsequent encounters with the same faction may reference this knowledge. If she transformed during escape, magical girl exposure has additional long-term consequences |
 
@@ -142,7 +183,7 @@ The pipeline is not just a mechanical consequence — it is a narrative environm
 - **Other captives.** NPCs in the holding area have stories. Some are targets of opportunity; some were specifically hunted. Conversations with captives reveal how the pipeline works, who funds it, and what happens to people who don't escape. Jennifer Belford may be encountered here — she is a recurring target due to her Heavy Worlder physiology
 - **Corporate infrastructure.** The holding areas are beneath corporate headquarters. The architecture, signage, and guard uniforms reveal which corporations participate. Tax Code 8129 references appear on paperwork. The player who pays attention learns how deep the system runs
 - **Guard behaviour.** Guards are not faceless enemies — they are employees doing a job. Some are indifferent, some are sympathetic, some enjoy their authority. Negotiation and social skills exploit these differences
-- **Pipeline progression.** Each entry can expose Meghan to a different stage — holding, processing, auction preparation. A player who has been captured multiple times sees more of the system than one who escapes quickly every time
+- **Pipeline progression.** Each entry can expose Meghan to a different stage — holding, processing, sale paperwork. The auction itself is seen only in Super Spicy. A player who has been captured multiple times sees more of the system than one who escapes quickly every time
 
 **Repeatable but varied.** The pipeline is not a single fixed sequence. Holding locations vary. Guard configurations differ. Other captives change based on story state. The core structure repeats, but the details shift to prevent the experience from feeling like a penalty loop.
 
@@ -154,10 +195,10 @@ The pipeline is not just a mechanical consequence — it is a narrative environm
 - Whether the player can choose to stay in the pipeline longer to gather intelligence (voluntary delay for information rewards)
 - Whether teammates can be captured alongside Meghan (party capture scenario) or if only Meghan enters the pipeline
 - Equipment confiscation details — what check determines which items are found vs concealed? Is it a flat skill check or item-by-item?
-- Auction mechanics — does the player see the auction? Can Meghan influence the outcome (bidding war, sabotage, escape during transport to auction)?
+- Auction mechanics (Super Spicy only, see UC3b) — can Meghan influence the outcome (bidding war, sabotage, escape during transport)? Every outcome must end in the same state as Core
 - Whether hacking job failure can also route into the pipeline (CB-jobs says no; core-loop.md implies yes — needs reconciliation)
 - Pipeline entry frequency — is there a cooldown or escalation mechanic to prevent the player from repeatedly farming pipeline content?
 - MCI campus prison alternative (Ch.4+) — does minor infraction arrest route through the campus prison instead of the general pipeline? Different escape mechanics?
-- Whether the pipeline experience changes in Spicy/Super Spicy content tiers
+- ~~Whether the pipeline experience changes in Spicy/Super Spicy content tiers~~ — *Resolved 2026-12-27: only the auction is added (Super Spicy); see UC3b*
 - Whether other party members can independently enter the pipeline through their own failed missions (off-screen or playable)
 - Guard difficulty scaling — do guards scale with Meghan's level/capability, or are they fixed-difficulty with stronger captors in later game?

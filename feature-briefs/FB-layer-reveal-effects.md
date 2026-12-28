@@ -29,7 +29,7 @@ Neither video gives implementation details. The UE approach below is our own. We
 - [CB — Clothing](../creative-briefs/CB-clothing.md): the pocket-dimension rule for civilian clothes on transformation
 - [CB — Cutscenes](../creative-briefs/CB-cutscenes.md): transformation sequences are cinematics; exit state and skip target
 - [Character Pipeline](../gdd/character-pipeline.md): body, hair and clothing layers; the open question of whether transformation changes the back hair
-- [Content Architecture & DLC](../gdd/content-and-dlc.md): Core/Spicy coverage standard and the Core damage floor
+- [Content Architecture & DLC](../gdd/content-and-dlc.md): Core/Spicy coverage standard and clothing damage by tier
 - [Audio Direction](../gdd/audio-direction.md): "the music earns the transformation"
 - [CoreX-M3 — Candidates](../milestones/M3-candidates.md): the clothing pipeline, where the reveal hook would land
 
@@ -129,16 +129,20 @@ Every character-layer material (body, clothing, hair, accessories, scan layer) c
 function. The function returns an **opacity-mask contribution** and an **emissive seam**, and each
 layer tags which side of the boundary it belongs to (`Outside` / `Inside`).
 
-- **Clothing is already Masked.** The clothing damage dissolve ([CB — Clothing](../creative-briefs/CB-clothing.md),
-  Perlin noise against `DamageState`) is a per-pixel on/off test, so `M_Master_Cloth` is a **Masked**
-  master regardless of this brief. LayerReveal is **one more factor in the same Opacity Mask**:
-  `OpacityMask = Primary.A × DamageDissolve × LayerReveal`. Every term is 0 or 1, so multiplying is
-  "visible only if all agree". Nothing about this brief changes the blend mode. It adds one term.
+- **Clothing is Opaque in Core and Masked in Spicy.** Spicy's damage dissolve ([CB — Clothing](../creative-briefs/CB-clothing.md),
+  Perlin noise against `DamageState`) is a per-pixel on/off test, so Spicy garments are always **Masked**. Core garments are
+  **Opaque**, and **switch to a Masked reveal instance only while a sweep or scan is running**. Both
+  come from the one `M_Master_Cloth`. When Masked, LayerReveal is a factor in the Opacity Mask:
+  `OpacityMask = Primary.A × LayerReveal`, and also `× DamageDissolve` when the static switch
+  `DamageCutsAlpha` is on (Spicy instances only; in Core the damage mask picks a dirt colour instead,
+  see [CB — Clothing](../creative-briefs/CB-clothing.md) UC6). Every term is 0 or 1, so multiplying is
+  "visible only if all agree". Load and precompile the Core reveal instances before the effect starts, and
+  swap the garment and its outline in the same frame, or the change will show as a hitch or a flicker.
 - **The inverse-hull outline must use the same mask.** The hull is a separate shell with its own
-  material. If it does not evaluate the same damage noise (same seed, same UV space) and the same
-  reveal test, a torn or swept-away region leaves its outline floating in the air. Build the mask as one
+  material. If it does not evaluate the same damage lines and noise (same seed, same UV space) and the same
+  switch and reveal test, a torn or swept-away region leaves its outline floating in the air. Build the mask as one
   function that both the surface and the hull call.
-- **Holes expose the inside of the garment.** Through a tear you can see the inner face of the far
+- **Holes expose the inside of the garment (Spicy).** Through a tear you can see the inner face of the far
   side of the garment, so cloth needs two-sided rendering (or an authored inner shell). This also comes
   from the damage system, not from this brief.
 - **Per-actor parameters go through Custom Primitive Data**, not one Dynamic Material Instance per
@@ -188,13 +192,13 @@ layer tags which side of the boundary it belongs to (`Outside` / `Inside`).
 ### Cost and risk notes
 
 - **Masked materials on skeletal meshes** cost more than opaque ones, and with Nanite skeletal meshes
-  in 5.8 masked materials use the programmable rasteriser path. Clothing pays that cost **anyway**,
-  because the damage dissolve already makes it Masked. The extra cost of LayerReveal is a few ALU ops
+  in 5.8 masked materials use the programmable rasteriser path. Spicy clothing pays that cost
+  all the time, because of the dissolve. Core clothing pays it only while a sweep or scan is running. The extra cost of LayerReveal is a few ALU ops
   in a mask that already exists. **Measure the Masked-clothing cost once, as part of the clothing
   pipeline**, and do not treat it as a cost of this feature. The body and the scan layer are the only
-  layers this brief makes Masked that would otherwise be opaque.
-- **Core damage floor:** underwear cannot be damaged in Core, but it still takes the reveal term, so
-  the transformation sweep works on it. Clamp damage there and leave the reveal term active.
+  other layers this brief makes Masked that would otherwise be opaque.
+- **Damage in Core:** it never reaches the opacity mask, and the everyday Core material has none. The
+  reveal term is the only thing that can hide a Core garment, and only while the effect runs. Underwear takes the reveal term too, so the transformation sweep works on it.
 - **TAA/TSR ghosting** on a fast-moving emissive seam: test it early with motion.
 - **Hair**: the hair materials need the same hook. If the transformation also swaps the back-hair
   mesh (an open question in the Character Pipeline), the swap happens behind the band.

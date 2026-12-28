@@ -156,7 +156,7 @@ The hacker, mechanic, and bounty hunter jobs each involve clients whose interest
 
 ### Clothing and Equipment
 
-The clothing destruction system (Spicy DLC) ties wardrobe management directly to the economy. Combat damages and destroys garments; replacement is an ongoing cost. The system interacts with the skills Rending (deliberate garment destruction during grapples) and Wardrobe Warding (magical reinforcement against tearing). In the base game, clothing functions as a standard equipment system without the destruction mechanics.
+Clothing ties wardrobe management directly to the economy. In every tier, garments absorb damage, wear out and need repair, and a worn-out garment stays on until it's repaired. Spicy adds clothing destruction, which makes replacement an ongoing cost. Destruction interacts with the skills Rending (deliberate garment destruction during grapples) and Wardrobe Warding (magical reinforcement against tearing).
 
 *Detail: [Content Architecture & DLC](content-and-dlc.md)*
 

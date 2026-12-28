@@ -20,7 +20,7 @@ The core tension: **5 lanes, limited actions, limited SP.** You cannot cover eve
 - [Binding Skill](../../mgaPriv/mechanics/skills/binding.md) — restraint application, grapple chain stages, restraint effects
 - [Martial Arts Skill](../../mgaPriv/mechanics/skills/martial-arts.md) — grapple initiation, offensive action unlocks
 - [Escape Artist Skill](../../mgaPriv/mechanics/skills/escape-artist.md) — defensive action unlocks, opposed rolls
-- [Hojōjutsu Skill](../../mgaPriv/mechanics/skills/hojojutsu.md) — rope specialisation, binding from Grappled at 51+
+- [Hojōjutsu Skill](../../mgaPriv/mechanics/skills/hojojutsu.md) — rope specialisation (Spicy, with extra ties in Super Spicy), binding from Grappled at 51+
 - [Restraint Escape Creative Brief](CB-restraint-escape.md) — post-binding escape flow
 - [Enemy AI Creative Brief](CB-enemy-ai.md) — NPC pattern adaptation, grappler archetype
 - [Capture and Restraint](../../mgaPriv/mechanics/capture-restraint.md) — full capture/restraint mechanics
@@ -127,7 +127,7 @@ The core tension: **5 lanes, limited actions, limited SP.** You cannot cover eve
    - **Visual/audio indicator:** both sides see the state change. The UI updates to reflect the new zone.
    - **Action availability shifts:** each grapple action has state gates (checkboxes for Grabbed, Grappled, Pinned, etc.). Entering a new zone activates or deactivates actions based on their gates:
      - Grabbed: all Grabbed-gated actions available for both sides
-     - Grappled: actions gated to Grabbed-only become unavailable; Grappled-gated actions activate. Defender loses some mobility-based actions; attacker gains binding-attempt actions at penalty (Hojōjutsu 51+ only)
+     - Grappled: actions gated to Grabbed-only become unavailable; Grappled-gated actions activate. Defender loses some mobility-based actions; attacker gains binding-attempt actions at penalty (Spicy: Hojōjutsu 51+ only)
      - Pinned: Pinned-gated actions activate. Defender's action set narrows significantly (limited to escape attempts). Attacker gains the Bind action (requires restraint item + Binding skill)
    - **The grapple action bar updates in real time** — folders reflect which actions are currently available. An action that loses its state gate greys out or disappears from the folder.
    - **Momentum does not reset** between zones. Crossing from Grappled to Pinned doesn't reset the track — the attacker has earned that position and maintains it unless the defender pushes back.
@@ -287,14 +287,14 @@ The core tension: **5 lanes, limited actions, limited SP.** You cannot cover eve
    - If unmitigated, they deal clothing damage (per CB-clothing) — durability reduction to specific garments
    - Rend actions are contested by the defender's **Wardrobe Warding** (if active) rather than standard grapple defense
    - Rending does not advance grapple state — it is a parallel objective (strip defenses vs advance control)
-   - Tactical choice for the attacker: spend actions on Rending (clothing damage, tool denial) or on momentum (advance toward Pin)
+   - Tactical choice for the attacker: spend actions on Rending (Spicy: clothing damage, tool denial) or on momentum (advance toward Pin)
 
 5. **Binding attempt (from Pinned state):**
    - When the attacker has pushed momentum to the Pinned zone, the **Bind action** becomes available (requires restraint item + Binding skill)
    - The Bind action has high activation time (slow — the defender sees it coming) and high SP cost
    - If it reaches the defender's side unmitigated: restraint application begins (Binding skill check per binding.md)
    - If the defender counters: binding fails, SP wasted, restraint item not consumed
-   - **Binding from Grappled state** (Hojōjutsu 51+ only): Bind action available earlier but with even higher activation time and SP cost
+   - **Binding from Grappled state** (Spicy: Hojōjutsu 51+ only): Bind action available earlier but with even higher activation time and SP cost
 
 6. **Submit action:**
    - The defender can choose to **Submit** at any time, voluntarily ending the contest
@@ -319,7 +319,7 @@ The core tension: **5 lanes, limited actions, limited SP.** You cannot cover eve
 - Exact SP costs per action type and passive drain rate
 - Exact momentum values per action type at each skill tier
 - Lane affinity bonus/penalty values (how much better is an action in its natural lane vs elsewhere?)
-- How Hojōjutsu integrates beyond the Bind action (rope-specific grapple actions?)
+- How Hojōjutsu (Spicy) integrates beyond the Bind action (rope-specific grapple actions?)
 - Duration tuning — target grapple duration in seconds (15–30 second range expected; needs playtesting)
 - Whether grapple momentum carries over if a third party breaks and the grapple is re-initiated
 - Whether environmental factors affect the grapple (near ledge = throw available? slippery ground = sweep bonus?)
