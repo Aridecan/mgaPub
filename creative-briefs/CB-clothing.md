@@ -34,7 +34,10 @@ Every piece of clothing carries the following data:
 | **Permanent combat loss** | Accumulated irreparable damage from repairs. Tracked per repair event in the repair ledger |
 | **Wearability threshold** | Durability percentage below which the garment can no longer stay on the body (typically ~10%). Garment drops but still exists as a repairable object |
 | **Body regions** | Which body regions this garment covers. Regions are granular enough to support asymmetric clothing and partial-coverage garments (see Body Region Segmentation below) |
-| **Layer** | Where in the stack this garment sits: underwear, base, mid, outer |
+| **Min and max layer** | The layer it's modelled for, and the furthest out it can be worn (see Layers below) |
+| **Thickness** | How many layers it takes up, normally 1 |
+| **Hides skin** | The regions it covers completely, where the skin underneath can be hidden |
+| **Goes over arms / legs** | How it's put on. Restraints use this |
 | **Pockets** | Zero or more declared pockets, each with its own dimensions, volume, weight capacity, and viability threshold |
 | **Open/closed state** | Whether the garment is fastened. Affects pocket accessibility of layers underneath |
 
@@ -49,66 +52,101 @@ Damage is localised — a hit to the torso only cascades through layers covering
 - **Multi-region garments:** Coveralls cover torso + arms + legs. A short-sleeve shirt covers torso + upper arms. A coat covers torso + hips
 - **Front/back distinction:** An open coat removes itself from front hit zones while remaining in back hit zones (see UC3)
 
-**Planned approach — skeleton-based regions:**
+**Approach: skeleton-based regions (28 regions, approved 2026-12-30)**
 
-Regions are derived from the UE5 Manny/Quinn skeleton (89 bones). When a collision occurs on a skeletal mesh, the engine reports the hit bone. A **bone-to-region lookup table** maps that bone to a clothing region. This is data-driven — regions can be split or merged by editing the table, no code changes required.
+Regions come from the bones of the character skeleton, which follows MetaHuman's (see [TB — Character Skeleton](../technical-briefs/TB-character-skeleton.md)). A **bone-to-region lookup table** maps each bone to a region, so nobody lists twist or helper bones per garment. It's data: regions can be split or merged without code, though garments covering them need re-checking.
 
-The spine is kept at full 5-bone granularity because the torso is where the most granular clothing coverage differences occur (panties vs. shorts, belly shirt vs. full shirt, halter top vs. T-shirt).
+| Skeleton bone(s) | Clothing region | Count |
+|------------------|-----------------|-------|
+| `head` | head | 1 |
+| `neck_01`, `neck_02` | neck | 1 |
+| `spine_05` | spine_05 (upper chest / shoulders) | 1 |
+| `spine_04`, `c_breast_*` | spine_04 (chest) | 1 |
+| `spine_03` | spine_03 (mid torso / ribcage) | 1 |
+| `spine_02` | spine_02 (upper belly) | 1 |
+| `spine_01` | spine_01 (lower belly) | 1 |
+| `pelvis` | pelvis | 1 |
+| `clavicle_l/r` | clavicle | 2 (L/R) |
+| `upperarm_l/r` and its twist and helper bones | upper_arm_top, upper_arm_bottom | 4 (L/R, halves) |
+| `lowerarm_l/r` and its twist bones | lower_arm | 2 (L/R) |
+| `hand_l/r`, all finger bones | hand | 2 (L/R) |
+| `thigh_l/r` and its twist and helper bones | thigh_top, thigh_middle, thigh_bottom | 6 (L/R, thirds) |
+| `calf_l/r` and its twist bones | lower_leg | 2 (L/R) |
+| `foot_l/r`, `ball_l/r`, toes | foot | 2 (L/R) |
+| IK and virtual bones | Unmapped (use the nearest parent's region) | - |
 
-**Front/back detection** is handled separately from the bone lookup. A dot product of the hit direction against the character's forward vector determines front vs. back:
-
-```
-region = bone_to_region_lookup[hit_bone]
-side = dot(hit_direction, character_forward) > 0 ? front : back
-```
-
-This gives every region a front/back distinction without doubling the region count.
-
-**Bone-to-region grouping:**
-
-| Skeleton bone(s) | Clothing region | L/R split |
-|------------------|-----------------|-----------|
-| `head` | head | No |
-| `neck_01`, `neck_02` | neck | No |
-| `clavicle_l`, `clavicle_r` | clavicle | Yes (L/R) |
-| `spine_05` | spine_05 (upper chest / shoulders) | No |
-| `spine_04` | spine_04 (chest) | No |
-| `spine_03` | spine_03 (mid torso / ribcage) | No |
-| `spine_02` | spine_02 (upper abdomen) | No |
-| `spine_01` | spine_01 (lower abdomen) | No |
-| `pelvis` | pelvis | No |
-| `upperarm_l/r`, `upperarm_twist_*_l/r` | upper_arm | Yes (L/R) |
-| `lowerarm_l/r`, `lowerarm_twist_*_l/r` | lower_arm | Yes (L/R) |
-| `hand_l/r`, all finger bones `_l/r` | hand | Yes (L/R) |
-| `thigh_l/r`, `thigh_twist_*_l/r` | upper_leg | Yes (L/R) |
-| `calf_l/r`, `calf_twist_*_l/r` | lower_leg | Yes (L/R) |
-| `foot_l/r`, `ball_l/r` | foot | Yes (L/R) |
-| IK bones, virtual bones | Unmapped (inherit nearest parent region) |
-
-This produces **21 regions** (13 centre-line regions + 8 with L/R splits = 13 + 8 = 21). Every region also has a front/back side from hit direction, giving up to 42 addressable hit zones without increasing the region count.
+The upper arm and thigh are split because short sleeves and shorts stop partway. The belly already has its own regions, so a crop top leaves it bare.
 
 **Garment coverage examples:**
 
 | Garment | Regions covered |
 |---------|-----------------|
 | Panties | pelvis |
-| Shorts | pelvis, spine_01 |
-| Jeans | pelvis, spine_01, upper_leg L/R, lower_leg L/R |
-| Halter top | spine_04, spine_05 |
-| Belly shirt | spine_03, spine_04, spine_05 |
-| Full T-shirt | spine_01–05, upper_arm L/R |
-| Long-sleeve shirt | spine_01–05, upper_arm L/R, lower_arm L/R |
-| Coveralls | spine_01–05, upper_arm L/R, lower_arm L/R, pelvis, upper_leg L/R, lower_leg L/R |
-| Skirt (knee-length) | pelvis, upper_leg L/R |
-| Left thigh-high stocking | upper_leg L, lower_leg L |
-| Right ankle sock | foot R |
 | Bra | spine_04, spine_05 |
-| Coat (closed) | spine_01–05, clavicle L/R, upper_arm L/R (front + back) |
-| Coat (open) | spine_01–05, clavicle L/R, upper_arm L/R (back only — front zones removed; see UC3) |
+| Short shorts | pelvis, thigh_top L/R |
+| Knee-length shorts or skirt | pelvis, all thigh regions L/R |
+| Jeans | pelvis, all thigh regions L/R, lower_leg L/R |
+| Halter top | spine_04, spine_05 |
+| Crop top (belly shirt) | spine_03, spine_04, spine_05 |
+| T-shirt | spine_01–05, clavicle L/R, upper_arm_top L/R |
+| Long-sleeve shirt | spine_01–05, clavicle L/R, both upper_arm regions L/R, lower_arm L/R |
+| Coveralls | Long-sleeve shirt + jeans |
+| Left thigh-high stocking | foot L, lower_leg L, thigh_bottom L |
+| Right ankle sock | foot R |
+| Coat | Long-sleeve shirt + pelvis. When open, the front no longer counts (see UC3) |
 
-**Hit detection confirmed:** UE5's `FHitResult.BoneName` returns the nearest bone when the collision hits the `SkeletalMeshComponent` directly. If the hit lands on the character's capsule collider instead (no bone name available), the fallback is a simple for loop: iterate over the ~20 mapped bone world-space positions and find the shortest distance from `FHitResult.ImpactPoint`. Computationally trivial either path.
+Short shorts with thigh-high stockings leave thigh_middle bare, and a hit there counts as bare skin.
 
-**Refinement:** The 21-region model is a starting point. If playtesting reveals that certain regions are never addressed independently (e.g. clavicle always groups with spine_05), regions can be merged by editing the lookup table. If finer granularity is needed somewhere, a region can be split by separating its bone entries.
+**Finding the region that was hit.** A hit reports a bone (`FHitResult.BoneName`) and an exact position (`ImpactPoint`). The bone picks the limb and the position picks how far along it, so the splits need no extra physics bodies:
+
+- **Upper arm and thigh:** project the position onto the bone, from its start to the next joint. 0 is the top and 1 is the bottom. The split points are data
+- **Torso:** use the nearest segment along the chain from the pelvis to spine_05
+- **Front or back:** compare the hit position with that region's own bone, not with the way the character faces, which is wrong while she crouches, twists or crawls
+
+Bones are read in their current pose. The trace must hit the body mesh, not the movement capsule. If there's no bone name, use the mapped bone nearest to `ImpactPoint`. Physics shapes are rough, so expect errors of a few centimetres near a hem; add bodies only if play shows that's a problem.
+
+---
+
+## Layers
+
+*Approved 2026-12-30. This replaces the four fixed layers (underwear, base, mid, outer).*
+
+Each region holds an ordered list of what's worn there, innermost first. A garment has **one layer number for its whole coverage**.
+
+**Putting something on:**
+
+1. In each region it covers, find the outermost layer in use, counting thickness
+2. Take the highest of those plus 1, or the garment's min layer if that's higher
+3. If the result is above its max layer, refuse, and name the garment in the way
+4. Otherwise add it to the end of the list in each region
+
+A garment always goes on top. A gap underneath is never filled, so a bra can't slip under a T-shirt.
+
+**Taking something off:** it must be the last entry in every region it covers. An open jacket still counts as on top.
+
+**Starting values** (to be tuned on the first garments):
+
+| Garment | Min–max layer | Thickness | Note |
+|---|---|---|---|
+| Skin jewellery | 0–0 | 1 | Never blocks clothes |
+| Bra, panties, Core underwear | 1–1 | 1 | |
+| Fitted top | 2–3 | 1 | |
+| Skirt | 3–3 | 1 | Goes on after a tucked-in top |
+| Open jacket | 4–4 | 1 | |
+| Puffy jacket | 5–5 | 2 | |
+| Armour guard worn under a sleeve | 2–2 | 2 | |
+| Armour plate worn outside | 4–4 | 2 | |
+| Power armour | 7–7 | 4 | Fits over anything up to a puffy jacket |
+
+**A layer is also a real distance,** so clothes that fit by the rules also fit on screen. Simulated and rigid garments can't be pushed outward, so their min and max are equal. See [Character Pipeline](../gdd/character-pipeline.md#garment-fit-and-layers).
+
+**Core underwear** is part of the Core body, so it's a permanent layer 1 entry. The Spicy body doesn't have it. Layer numbers are the same in every tier.
+
+**Restraints** go on top and are locked: only the restraint system removes them. Cuffed wrists block changing anything that goes over the arms, and chained ankles block anything that goes over the legs.
+
+**Hidden skin.** Skin in a region is hidden only while a garment that lists it under Hides skin is worn, closed and free of holes, and no transformation sweep or scan is running. Core underwear is always drawn.
+
+**Saving:** store the worn garments with their layer numbers, in order, and rebuild the lists on load. If a garment's tier isn't installed, skip it and leave the gap.
 
 ---
 
@@ -123,14 +161,12 @@ This produces **21 regions** (13 centre-line regions + 8 with L/R splits = 13 + 
 **Rules:**
 
 - Dressing requires the garment to be in hand first (follows UC1 of the Inventory Creative Brief — items always go to hands before anywhere else)
-- Each garment declares which **body zones** it covers and which **layer** it occupies (see Body Region Segmentation above)
-- Regions are derived from the UE5 skeleton bones (see Body Region Segmentation above). Left and right limbs are independent. The spine has 5 separate regions for fine-grained torso coverage. A coat covers spine_01–05 + clavicle + upper arms. A left thigh-high stocking covers upper_leg_L + lower_leg_L only
-- Layers per region are ordered: underwear → base → mid → outer. A garment declares its layer
-- Multiple garments can occupy the same region if they are on different layers. Panties (underwear, hips) + nylons (base, hips + legs) + skirt (mid, hips) + coat (outer, hips + torso) = four items on the hips region, no conflict
-- **Layer conflicts:** Two garments on the same region AND the same layer conflict. The player must remove one before equipping the other. You cannot wear two skirts on the mid layer of the hips region
+- Each garment declares which **body regions** it covers and its min and max **layer** (see Body Region Segmentation and Layers above)
+- Several garments can cover the same region on different layers. Panties (1), tights (2), a skirt (3) and a coat (4) can all be worn at the hips
+- **Layer conflicts:** a garment that would land above its max layer is refused, and the player is told which garment is in the way
 - Dressing takes real time. The world does not pause. Dressing actions have a time cost proportional to the garment's complexity (pulling on a coat is faster than lacing up boots)
 - Dressing requires free hands — the number varies by garment. A simple pull-on garment needs 1 free hand; a garment with buttons, zips, or lacing may need 2
-- **Layer order enforcement:** Outer layers must be removed before inner layers can be equipped or removed. You cannot put on underwear over a skirt. You cannot put on a base layer shirt if the mid layer is already occupied — the mid layer must come off first, then the base goes on, then the mid goes back on. This is the physical reality of dressing
+- **Layer order enforcement:** a garment always goes on top of what's already there. To put on a bra, the player takes off the T-shirt first, then puts the T-shirt back on
 
 **On equip:**
 
@@ -153,7 +189,7 @@ This produces **21 regions** (13 centre-line regions + 8 with L/R splits = 13 + 
 
 - Undressing puts the garment into a hand slot. The player then decides what to do with it — stow it, drop it, place it in a world container
 - Undressing requires free hands (same hand cost as dressing that garment)
-- **Layer order enforcement:** Outer layers must be removed before inner layers. To remove a base layer shirt, the player must first remove any mid and outer layer garments covering the same region
+- **Layer order enforcement:** a garment comes off only if nothing is worn over it in any region it covers
 - Undressing takes real time with the same complexity-based time cost as dressing
 - **Core (2026-12-27):** undressing down to underwear needs a **private location**, and isn't possible while restrained or captured. Elsewhere, the wardrobe swaps one outfit for another. Spicy can lift the location limit
 - **Forced undressing (combat, Spicy):** Enemies with the Rending skill or equivalent can forcibly remove clothing. Forced removal bypasses normal time cost but is contested against Wardrobe Warding. See [Wardrobe Warding](../../mgaPriv/mechanics/skills/wardrobe-warding.md) and [Rending](../../mgaPriv/mechanics/skills/rending.md)
@@ -171,12 +207,11 @@ This produces **21 regions** (13 centre-line regions + 8 with L/R splits = 13 + 
 
 **Rules:**
 
-- Garments on the mid and outer layers can have an **open/closed state** if the garment has a fastening mechanism (buttons, zip, belt buckle, clasp)
-- Underwear and base layers do not have an open/closed state — they are always effectively closed (form-fitting, no fastening to toggle)
+- Any garment above layer 1 can have an **open/closed state** if it has a fastening (buttons, zip, belt buckle, clasp). One without a fastening counts as closed
 - **Closed outer garment:** Blocks pocket access to all garments on lower layers in the same body region. A zipped coat over a skirt means the skirt's pockets are inaccessible
 - **Open outer garment:** Does not block pocket access. An open coat allows reaching the skirt pockets underneath
 - Toggling open/closed is a quick action — significantly faster than dressing or undressing. One hand required
-- **Multiple blocking layers:** If both a mid layer and an outer layer cover the same region, the skirt pocket is blocked if *either* the mid or outer layer above it is closed. All layers above the target pocket must be open for access
+- **Multiple blocking layers:** If several garments cover the skirt pocket, *any* closed one blocks it. All layers above the target pocket must be open for access
 - **Default state on equip:** Garments equip in their closed state by default. The player opens them explicitly
 
 **Front/back hit zone interaction:**
@@ -374,9 +409,9 @@ UC5 handles a targeted hit to a single zone. Area-of-effect (AoE) damage strikes
 
 **Zone surface area percentages:**
 
-Every body zone has a declared **percentage of total body surface area**. These percentages must sum to 100% across all zones.
+Every body region has a declared **share of the body's surface**. The code divides each share by the total, so the numbers don't have to add up to exactly 100. Split regions divide their row evenly to start with.
 
-| Region | Surface % | Notes |
+| Region | Share | Notes |
 |--------|-----------|-------|
 | head | 4% | |
 | neck | 2% | |
@@ -387,13 +422,13 @@ Every body zone has a declared **percentage of total body surface area**. These 
 | spine_01 (lower abdomen) | 4% | |
 | pelvis | 5% | |
 | clavicle L/R | 2% each (4%) | |
-| upper_arm L/R | 4% each (8%) | |
+| upper_arm L/R | 4% each (8%) | 2% per half |
 | lower_arm L/R | 3% each (6%) | |
 | hand L/R | 2% each (4%) | |
-| upper_leg L/R | 8% each (16%) | Largest region — thighs are a big surface |
+| thigh L/R | 8% each (16%) | Split evenly between the thirds |
 | lower_leg L/R | 5% each (10%) | |
 | foot L/R | 2.5% each (5%) | |
-| **Total** | **100%** | |
+| **Total** | **90%** | Divided out in code, so no damage is lost |
 
 *(Values are illustrative — exact calibration is a balance pass. The relative proportions should roughly reflect real human body surface area distribution.)*
 
@@ -609,6 +644,7 @@ thresholds in every tier. Damage shows as dirt, soot and scorch marks (see UC6).
 
 - The garment can no longer stay on the body
 - The garment drops to the ground at Meghan's position
+- **If a closed garment covers it, it can't fall (2026-12-30).** It's **ruined**: it stays in place with no protection, and falls when everything covering it is opened or removed
 - Any pockets that haven't already failed (their viability threshold hadn't been reached yet) dump their contents at this point
 - The garment still exists as a world object — it can be picked up, stored, and repaired
 - After repair above the wearability threshold, the garment can be re-equipped
@@ -621,7 +657,7 @@ thresholds in every tier. Damage shows as dirt, soot and scorch marks (see UC6).
 - All remaining contents drop to the ground
 - All item reservations for this garment's pockets are cleared
 - The garment cannot be repaired, recovered, or reconstructed
-- The layer stack updates — the next inner layer is now exposed to direct damage cascade
+- Nothing worn above it moves; its layer stays empty until those clothes come off. Damage skips the gap and goes to the next garment down
 
 **Pocket failure sequence (staged warnings; pockets in every tier, garment stages in Spicy):**
 
@@ -827,7 +863,8 @@ The shirt is aging through both tracks. Eventually it will be replaced.
 - ~~Wardrobe Warding interaction~~ — **confirmed: magical reinforcement increases both hardness and absorption % on the enchanted garment**
 - ~~Magical girl uniform interaction~~ — **confirmed: civilian clothes enter the pocket dimension on transformation and stop participating. The uniform is treated as a single opaque shield covering the entire body (even visually uncovered areas) with its own durability pool (~1000 vs. ~100 for a leather jacket) and its own absorption model (the 75% threshold system). The two systems are completely separate**
 - ~~Skeleton hit detection verification~~ — **confirmed: `FHitResult.BoneName` returns the nearest bone on `SkeletalMeshComponent` collision. Distance-based fallback available if needed for specific collision types**
-- Body region grouping refinement — the 21-region model may need merging (if some regions are never independently relevant) or splitting (if finer granularity is needed). Playtest-driven
+- Body region grouping refinement — the 28-region model may need merging (if some regions are never independently relevant) or splitting (if finer granularity is needed). Playtest-driven
+- How to hide skin: body material sections or an area mask in the material. Measured on the first test garments
 - Whether the clavicle region is independently useful or should be merged with spine_05 or upper_arm
-- Zone surface area percentages — calibration pass to ensure they reflect reasonable body surface distribution and produce balanced AoE results
+- Region surface shares — calibration pass to ensure they reflect reasonable body surface distribution and produce balanced AoE results
 - Whether partial AoE (directional blasts) uses a binary front/back split or a gradient (zones at oblique angles receive reduced damage)

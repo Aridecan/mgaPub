@@ -329,11 +329,28 @@ Clothing uses the **Marvelous Designer → Unreal Engine** pipeline:
 1. **Design** — Garments authored in Marvelous Designer
 2. **Export** — Clothing meshes exported for Unreal Engine import
 3. **Chaos Cloth** — Physics simulation applied per the Marvelous Designer → UE tutorials
-4. **Shape key** — Clothing meshes carry a corresponding breast size morph target copied from the body mesh; the same morph value is applied at spawn to prevent clipping
+4. **Bust shape** — Every garment that covers the chest follows the body's `Bust` morph. How depends on whether it's simulated; see Garment Fit and Layers below
 
 The **Core underwear** is the exception: it's part of the Core body mesh, not a clothing garment. It's modelled in Blender and exported with the Core body, with weights and the breast morph derived by the export script. See [TB - Core Underwear Export](../technical-briefs/TB-core-underwear-export.md).
 
 Hair is **not** made in Marvelous Designer — it is hand-modelled in Blender using the 2AM skull-cap method described above.
+
+### Garment Fit and Layers
+
+Approved 2026-12-30. Nothing is built or tested yet: the engine details come from reading the UE 5.9 code, and the first test garments (issue 63) check them. The layer rules are in [CB - Clothing](../creative-briefs/CB-clothing.md#layers).
+
+**A layer is a real distance,** 4 mm on the 170 cm body to start with. A garment at layer 3 is modelled with its inner face outside everything layers 1 and 2 can contain. The distance scales with the character.
+
+| Garment | Above its min layer | How it follows `Bust` |
+|---|---|---|
+| **Fitted** | A `Loose` morph pushes it outward, one step per layer | Its own `Bust` morph. It follows the body mesh, and Unreal copies the value across, so set it on the body only |
+| **Simulated** | Can't: min and max layer are equal | Unreal ignores normal morphs on simulated cloth. It uses a Chaos Cloth **simulation morph** at full weight, and its rest lengths are reset to match. Unreal always resets them to the whole morph, so each bust size in use needs its own (`Bust050` for 0.5) |
+| **Rigid armour** | Can't: min and max layer are equal | It doesn't. It's modelled to clear the largest bust, `Bust` 0 |
+
+- Simulated cloth collides with the body's simple shapes, not with the garment underneath. The layer distance keeps them apart, so its collision thickness has to include the layers beneath.
+- Pinned parts of simulated cloth normally draw from the unmorphed mesh. The planned fix is to set the cloth's `SkinningBlend` map to 0, so every vertex follows the simulation.
+- **If the simulation morph fails,** the chest panel becomes a fitted, unsimulated piece and only the lower part moves.
+- **Hiding skin** is either the body split into material sections or an area mask in the body material. Both are measured on the test garments before one is chosen. The skin's outline is hidden with it.
 
 ### Breast Jiggle and Clothing
 
@@ -349,7 +366,7 @@ so the bones can't feel a tight top. That is why each garment has to say how muc
 | Case | What happens |
 |---|---|
 | **Marvelous Designer** | Garments are draped on the body at rest, with no jiggle. With full support the jiggle settles back to that same shape, so the drape stays correct. With less support she rests a little lower, see *Resting shape* below |
-| **Fitted garment, not simulated** | Copies the body's weights, including the breast bones, so it moves with the skin. Skin under it is hidden |
+| **Fitted garment, not simulated** | Copies the body's weights, including the breast bones, so it moves with the skin. Skin it covers completely is hidden |
 | **Simulated garment** | Collides with the chest spheres, which ride the breast bones. Its weights there match the body's too |
 | **Core underwear** | Part of the body mesh, and the export already copies its weights from the body |
 
@@ -482,9 +499,9 @@ The character spawn sequence ensures consistent physics:
 1. Apply uniform XYZ scale to body mesh
 2. Apply breast size shape key to body mesh, and scale the jiggle and chest collision to match
 3. Attach hair (front + back) to head sockets — inherits body scale
-4. Attach clothing — inherits body scale; apply matching breast morph
+4. Attach clothing, innermost layer first — inherits body scale. Set `Loose` from each garment's layer. Fitted garments get `Bust` from the body; simulated ones get the simulation morph for her bust size
 5. Attach headwear (if any): set the hair's `Hat_<Class>` morph, hide the hat's covered regions, and register the hat's physics asset as a cloth collision source
-6. Initialise Chaos Cloth on all simulated meshes
+6. Initialise Chaos Cloth on all simulated meshes, and reset their rest lengths to that same morph before the first visible frame
 
 Scale and morph are applied **before** physics initialisation. This order is critical — Chaos Cloth requires stable vertex positions at init time.
 
