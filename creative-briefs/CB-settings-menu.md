@@ -297,6 +297,8 @@ Controls the CAMERA drone orbit behavior around Meghan. Separate values are stor
 | Vertical Sensitivity (Controller) | Slider | 50% | |
 | Invert Horizontal (Controller) | Toggle | Off | |
 | Invert Vertical (Controller) | Toggle | Off | |
+| Slide Speed (KB+M) | Slider | 1.0× | Range: 0.5×–1.5×; how fast the camera slides off centre. *Added 2026-12-29 (Peter).* |
+| Slide Speed (Controller) | Slider | 1.0× | Range: 0.5×–1.5× |
 | Camera Distance | Slider | 50% | Controls drone spring arm length |
 | Camera Height | Slider | 50% | Drone hover height relative to Meghan |
 | Auto-Center | Toggle | On | Camera swings behind Meghan when moving |

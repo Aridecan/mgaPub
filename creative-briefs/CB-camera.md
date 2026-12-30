@@ -39,9 +39,13 @@ The CAMERA drone is Calibran technology that Meghan brought with her. It has bee
 
 | Input | Action |
 |-------|--------|
-| Mouse left/right | Orbits the drone horizontally around Meghan |
-| Mouse up/down | Orbits the drone vertically around Meghan |
+| Mouse left/right | Standing still: swings the drone around Meghan, who does not turn. Walking: steers her |
+| Mouse up/down | Raises and lowers the drone's view of Meghan |
+| `Alt` + mouse | Slides the drone off centre, as far as Meghan stays in the frame |
+| `Alt` + middle click | Resets the framing |
 | Scroll wheel | Zooms the drone closer to or further from Meghan |
+
+*Revised 2026-12-29. This is Third Person Direct; Third Person Pointer has its own controls. Pad bindings and all modes: [TB — Control State Machine](../technical-briefs/TB-control-state-machine.md).*
 
 These controls position the drone in a sphere around Meghan, functioning identically to a conventional third-person follow camera from the player's perspective. The drone is a physical object in the game world, controlled through Meghan's cybernetics-linked transmitter at a thought.
 

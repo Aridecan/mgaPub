@@ -37,8 +37,16 @@ Three properties Peter wants from this:
 | **Third Person Direct** | **captured** | rotates the character; **camera-adjust modifier** repositions the drone | WASD, character-relative | **the character** — park it over her shoulder and it stays there through every turn |
 | **Third Person Pointer** | **free** | **RMB + drag** orbits | **click a destination** *or* **WASD, camera-relative** (`W` = up-screen); click to interact; click the action bar | **the world** — point it north and it holds north while she turns beneath it |
 
-**First Person and Third Person Direct share controls completely.** Look rotates the character in
-both, move is character-relative in both. The only differences are where the camera sits and whether
+> **REVISED 2026-12-29 (Peter): in Third Person Direct she only turns while she walks.** She sees through the drone's
+> camera, so looking around while she stands still swings the drone around her and moves neither her body nor her head.
+> With move input she turns to the look direction. The same holds for standing still in Pointer. First Person needs its
+> own rule, because there the view is her eyes.
+>
+> The camera can slide only as far as she stays in the frame: all of her when she fits, otherwise the frame stays on
+> her. The player sets the slide speed (0.5 to 1.5). `Alt` + middle click, or LB + right stick press, resets the framing.
+
+**First Person and Third Person Direct share controls completely.** Look steers the character in
+both, move is relative to the look direction in both. The only differences are where the camera sits and whether
 the camera-adjust modifier is available. Third Person Direct is therefore **First-Person controls plus
 a momentary camera-adjust layer**, not a third control set.
 
@@ -244,8 +252,7 @@ camera-adjust layer is optional for M2 — a fixed over-the-shoulder offset is w
 - ~~**Camera-adjust default on KBM** — `MMB` vs `Alt`~~ **RESOLVED 2026-07-30: `Alt`**, verified free.
   The Alt+Tab overlap is **accepted on precedent** (WoW/FFXIV both ship Alt free-look alongside a Tab
   binding); `Tab` keeps `PhoneMenu`. See the IMC table note.
-- **Does the camera offset persist across mode switches?** Park the drone over her shoulder in Direct,
-  switch to Pointer and back — same offset, or reset?
+- ~~**Does the camera offset persist across mode switches?**~~ **RESOLVED 2026-12-29:** yes, each mode keeps its own.
 - **Vehicle controls** — unspecced (CB-traversal mentions vehicles, no bindings). Define before Vehicle state is real.
 - **Full-split redundancy** — largely resolved: Direct modes now *share* one Move/Look pair, so the
   redundancy is only Direct-vs-Pointer, which genuinely differ.
